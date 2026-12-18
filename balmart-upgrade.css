@@ -1,0 +1,81 @@
+/* BALMART VISUAL UPGRADE — layered over the original visual system */
+:root{
+  --ink:#10271b;--muted:#66766d;--green:#003f24;--green-2:#075b35;
+  --lime:#b7f21b;--paper:#f5faf6;--line:#e1ebe4;--white:#fff;
+}
+body{background:var(--paper);padding-bottom:0}
+.top{
+  background:linear-gradient(105deg,#00391f,#004b2b)!important;
+  border-bottom:0!important;color:#fff;box-shadow:0 5px 22px #00391f18;
+}
+.top .brand, .top nav a{color:#fff!important}
+.top .mark{background:var(--lime)!important;color:#07351e!important;border-radius:10px}
+.top nav a.active{color:var(--lime)!important}
+.top .navbtn,.button,.search button,.filters button{
+  background:var(--lime)!important;color:#092b17!important;border-radius:999px!important;
+}
+.hero{
+  background:linear-gradient(110deg,#f4fbf5 0%,#e8f6eb 58%,#dff3e4 100%)!important;
+  overflow:hidden;position:relative;
+}
+.hero h1{color:#092719}
+.hero h1 em{color:#08703b!important}
+.eyebrow{color:#08703b!important}
+.art-card.big{background:linear-gradient(145deg,#003b22,#08703b)!important}
+.art-card.small{border:1px solid #e0eee4}
+.categories a,.listing,.panel,.wizard,.detail{
+  box-shadow:0 8px 24px #123e2510;border-color:#e4eee7!important;
+}
+.categories a{transition:transform .18s ease,box-shadow .18s ease}
+.categories a:hover{transform:translateY(-3px);box-shadow:0 12px 25px #123e2518}
+.listing{position:relative}
+.listing-art{
+  height:165px!important;background-size:cover!important;background-position:center!important;
+  color:transparent!important;position:relative;
+}
+.listing-art::after{
+  content:"";position:absolute;inset:55% 0 0;
+  background:linear-gradient(transparent,#00190c70);
+}
+.listing-body{padding:15px 16px 18px}
+.price{color:#075b35!important}
+.sell-banner{
+  background:radial-gradient(circle at 85% 20%,#0b7442 0,#004326 42%,#00351e 100%)!important;
+}
+.button.light{background:var(--lime)!important;color:#092b17!important}
+footer{background:#fff}
+.save-listing{
+  position:absolute;z-index:2;right:12px;top:12px;width:36px;height:36px;border:0;
+  border-radius:50%;background:#ffffffed;color:#173b27;font-size:20px;cursor:pointer;
+  box-shadow:0 3px 12px #001b0d22;
+}
+.save-listing.is-saved{background:var(--lime);color:#06391f}
+.empty-saved{padding:28px;border:1px dashed #b8cdbd;border-radius:16px;background:#fff;color:#607168}
+.balmart-bottom-nav{display:none}
+@media(max-width:700px){
+  body{padding-bottom:82px!important}
+  .top{background:linear-gradient(105deg,#00391f,#004b2b)!important}
+  .balmart-bottom-nav{
+    display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
+    position:fixed;z-index:50;left:0;right:0;bottom:0;
+    padding:8px 7px calc(8px + env(safe-area-inset-bottom));
+    background:linear-gradient(105deg,#00391f,#004b2b);
+    box-shadow:0 -7px 24px #002b1740;border-radius:17px 17px 0 0;
+  }
+  .balmart-bottom-nav a{
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;color:#e9f5ec;text-decoration:none;font-size:10px;font-weight:600;
+    padding:3px 1px;line-height:1.15;
+  }
+  .balmart-bottom-nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .balmart-bottom-nav a.active{color:var(--lime)}
+  .balmart-bottom-nav a.sell-tab{color:#062b17}
+  .balmart-bottom-nav a.sell-tab .nav-icon{
+    width:43px;height:43px;border-radius:50%;display:grid;place-items:center;
+    background:var(--lime);margin-top:-22px;box-shadow:0 4px 12px #001c0d45;
+  }
+  .balmart-bottom-nav a.sell-tab svg{width:26px;height:26px;stroke-width:2.5}
+  .hero{padding-top:38px!important}
+  .listing-art{height:150px!important}
+  footer{padding-bottom:22px}
+}
