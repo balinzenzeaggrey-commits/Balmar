@@ -1,0 +1,25 @@
+<!-- Add this footer to each page, immediately BEFORE the existing fixed mobile navigation.
+     Do not delete, replace, or move the existing mobile navigation. -->
+<footer class="balmart-footer">
+  <div class="balmart-footer-columns">
+    <section aria-labelledby="balmart-support-heading">
+      <h2 id="balmart-support-heading">Customer Support</h2>
+      <a href="help.html">Help Centre</a>
+      <a href="contact.html">Contact Us</a>
+    </section>
+    <section aria-labelledby="balmart-legal-heading">
+      <h2 id="balmart-legal-heading">Legal</h2>
+      <a href="terms.html">Terms &amp; Conditions</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </section>
+  </div>
+  <div class="balmart-footer-bottom">
+    <p>© <span id="balmart-footer-year">2026</span> Balmart. All rights reserved.</p>
+  </div>
+</footer>
+<script>
+  (function () {
+    var year = document.getElementById('balmart-footer-year');
+    if (year) year.textContent = new Date().getFullYear();
+  })();
+</script>
