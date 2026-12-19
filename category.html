@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#003b20"><title>Listings | Balmart</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="site-header">
+ <a class="brand" href="index.html" aria-label="Balmart home"><span class="brand-mark">B</span><span><span class="brand-name">Balmart</span><span class="brand-tag">Discover, Buy, Save More.</span></span></a>
+ <nav class="main-nav" id="mainNav">
+  <a href="index.html" data-nav="home">Home</a><a href="categories.html" data-nav="categories">Explore</a><a href="sell.html" data-nav="sell">Sell</a><a href="help.html" data-nav="help">Help</a>
+ </nav>
+ <div class="header-actions"><a class="profile-link" href="profile.html" aria-label="Profile">♙</a><a class="signin" href="profile.html">Sign in / Register</a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</header>
+<main>
+<section class="page-wrap"><h1 class="page-title" id="categoryTitle">All listings</h1><p class="page-intro">Browse listings and narrow your results by category and budget.</p>
+<div class="results-tools visible" id="resultFilters"><div class="results-tools-top"><strong>Filter your results</strong><span id="resultCount"></span></div><div class="results-tools-grid">
+<label>Category<select id="filterCategory"><option value="">All categories</option><option value="electronics">Electronics</option><option value="home">Home &amp; Living</option><option value="property">Property</option><option value="vehicles">Vehicles</option><option value="fashion">Fashion</option><option value="services">Services</option></select></label>
+<label>Minimum price (UGX)<input id="minPrice" type="number" min="0" placeholder="e.g. 50000"></label><label>Maximum price (UGX)<input id="maxPrice" type="number" min="0" placeholder="e.g. 500000"></label><label>Sort by<select id="sortOrder"><option value="relevance">Most relevant</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></label></div></div>
+<div class="listings" id="categoryListings"></div></section>
+</main>
+<footer class="site-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark">B</span><span class="brand-name">Balmart</span></a>
+<nav class="footer-links"><a href="help.html">Help</a><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav><span class="footer-tagline">Discover, Buy, Save More.</span></footer>
+
+<nav class="mobile-nav" aria-label="Mobile navigation">
+ <a href="index.html" data-nav="home"><span class="nav-icon">⌂</span>Home</a>
+ <a href="saved.html" data-nav="saved"><span class="nav-icon">♡</span>Saved</a>
+ <a href="sell.html" data-nav="sell"><span class="sell-nav">+</span><span>Sell</span></a>
+ <a href="messages.html" data-nav="messages"><span class="nav-icon">▢</span>Messages</a>
+ <a href="profile.html" data-nav="profile"><span class="nav-icon">♙</span>Profile</a>
+</nav>
+
+<div class="app-overlay" id="appOverlay" hidden><section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="dialog-close" id="closeDialog" type="button" aria-label="Close">×</button><div id="dialogContent"></div></section></div>
+<script src="app.js" defer></script></body></html>
