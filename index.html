@@ -1,1 +1,694 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Balmart | Your marketplace, reimagined</title><link rel="stylesheet" href="styles.css"></head><body><header class="top"><a class="brand" href="index.html"><span class="mark">B</span>Balmart</a><nav><a href="browse.html">Explore</a><a href="sell.html">Sell</a><a href="help.html">Help</a><a class="navbtn" href="login.html">Sign in</a></nav></header><main><section class="hero"><div class="hero-copy"><span class="eyebrow">DISCOVER · BUY · SAVE MORE</span><h1>Your marketplace,<br><em>reimagined.</em></h1><p>Your next great find is closer than you think.</p><form class="search" action="browse.html"><input name="q" placeholder="What are you looking for?" aria-label="Search listings"><button>Search</button></form><div class="trust"><span>✓ Explore listings across Uganda</span><span>✓ Connect with sellers directly</span></div></div><div class="hero-art"><div class="art-card big"><span class="art-icon">⌕</span><b>Find something<br>you’ll love.</b><small>Thousands of possibilities</small></div><div class="art-card small"><span>✦</span><b>Great finds.<br>Better value.</b></div></div></section><section class="section"><div class="section-head"><div><span class="eyebrow">EXPLORE</span><h2>Shop by category</h2></div><a href="browse.html">View all →</a></div><div class="categories"><a href="browse.html?category=Electronics"><span>⌁</span>Electronics</a><a href="browse.html?category=Home"><span>⌂</span>Home & furniture</a><a href="browse.html?category=Fashion"><span>◇</span>Fashion</a><a href="browse.html?category=Vehicles"><span>▱</span>Vehicles</a><a href="browse.html?category=Property"><span>⌂</span>Property</a><a href="browse.html?category=Services"><span>✳</span>Services</a><a href="browse.html?category=Agriculture"><span>❋</span>Agriculture</a><a href="browse.html?category=Equipment"><span>⚙</span>Equipment</a></div></section><section class="section"><div class="section-head"><div><span class="eyebrow">FRESH FINDS</span><h2>Recently added</h2></div><a href="browse.html">Explore marketplace →</a></div><div id="home-listings" class="cards"></div></section><section class="sell-banner"><div><span class="eyebrow">GROW WITH BALMART</span><h2>Put your offer in front of buyers.</h2><p>Start your seller application in a few simple steps.</p></div><a class="button light" href="sell.html">Start selling →</a></section></main><footer><a class="brand" href="index.html"><span class="mark">B</span>Balmart</a><div><a href="about.html">About</a><a href="help.html">Help centre</a><a href="sell.html">Sell on Balmart</a></div><small>© 2026 Balmart. Discover · Buy · Save more.</small></footer><script src="app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#003b20">
+<title>Balmart | Discover, Buy, Save More</title>
+
+<style>
+:root {
+  --green:#003b20;
+  --green2:#07572b;
+  --lime:#b8f51b;
+  --bg:#f2faf0;
+  --white:#fff;
+  --text:#101b14;
+  --muted:#68736b;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+a {text-decoration:none;color:inherit;}
+button,input,select {font:inherit;}
+button {cursor:pointer;}
+
+header {
+  background:var(--green);
+  color:white;
+  padding:12px 5%;
+  min-height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo-b {
+  font-size:48px;
+  font-weight:900;
+  color:var(--lime);
+}
+.logo-name {font-size:25px;font-weight:800;}
+.logo small {display:block;font-size:11px;}
+
+nav {display:flex;gap:30px;align-items:center;}
+nav a {font-weight:bold;}
+nav a:hover {color:var(--lime);}
+.signin {
+  background:var(--lime);
+  color:#10200e;
+  border:0;
+  padding:13px 22px;
+  border-radius:30px;
+  font-weight:bold;
+}
+.menu {display:none;background:none;color:white;border:0;font-size:28px;}
+
+main {max-width:1400px;margin:auto;padding:0 22px 25px;}
+
+.hero {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:#eaf8e8;
+  min-height:340px;
+  overflow:hidden;
+}
+.hero-content {padding:45px 4%;}
+.hero h1 {
+  font-size:clamp(38px,5vw,62px);
+  line-height:1;
+  letter-spacing:-2px;
+  margin:0 0 20px;
+}
+.hero h1 span {
+  border-bottom:5px solid var(--lime);
+}
+.hero p {font-size:19px;font-weight:bold;}
+
+.search {
+  display:flex;
+  align-items:center;
+  background:white;
+  border-radius:40px;
+  padding:6px;
+  max-width:650px;
+  box-shadow:0 4px 15px #00000012;
+  margin-top:25px;
+}
+.search input {
+  border:0;
+  outline:0;
+  padding:12px;
+  flex:1;
+  min-width:0;
+}
+.search select {
+  border:0;
+  border-left:1px solid #ddd;
+  padding:10px;
+  background:white;
+  max-width:125px;
+}
+.search button {
+  border:0;
+  border-radius:30px;
+  background:var(--lime);
+  padding:14px 24px;
+  font-weight:bold;
+}
+.hero-image {min-height:340px;}
+.hero-image img {width:100%;height:100%;object-fit:cover;}
+
+.categories {
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:13px;
+  margin:18px 0 28px;
+}
+.category {
+  height:125px;
+  border-radius:14px;
+  overflow:hidden;
+  position:relative;
+  background:#ddd;
+}
+.category img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.category:after {
+  content:"";
+  position:absolute;
+  inset:40% 0 0;
+  background:linear-gradient(transparent,#000b);
+}
+.category strong {
+  position:absolute;
+  bottom:12px;
+  left:12px;
+  color:white;
+  z-index:1;
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+.section-heading h2 {font-size:25px;margin:0;}
+.view-all {color:var(--green2);font-weight:bold;}
+
+.listings {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:14px;
+}
+.listing {
+  background:white;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 3px 12px #0000000c;
+}
+.listing-photo {
+  height:150px;
+  position:relative;
+}
+.listing-photo img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.heart {
+  position:absolute;
+  right:9px;
+  top:9px;
+  background:white;
+  border:0;
+  border-radius:50%;
+  width:34px;
+  height:34px;
+  font-size:20px;
+}
+.heart.saved {color:#e33a56;}
+.details {padding:12px;}
+.product-name {font-weight:bold;font-size:14px;}
+.price {color:var(--green2);font-weight:bold;margin:7px 0;}
+.location {font-size:12px;color:var(--muted);}
+
+.seller-banner {
+  background:var(--green);
+  color:white;
+  border-radius:14px;
+  margin-top:22px;
+  padding:23px 5%;
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+.seller-banner .message {flex:1;}
+.seller-banner h3 {margin:0 0 5px;font-size:21px;}
+.seller-banner p {margin:0;}
+.seller-banner button {
+  background:var(--lime);
+  border:0;
+  border-radius:30px;
+  padding:14px 22px;
+  font-weight:bold;
+}
+
+footer {
+  background:white;
+  padding:22px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.footer-links {display:flex;gap:20px;font-size:13px;}
+.footer-brand {font-size:22px;font-weight:bold;}
+.footer-brand span {color:#72c900;}
+
+.results-filters {
+  display:none;
+  background:white;
+  padding:16px;
+  border-radius:14px;
+  margin:15px 0;
+  border:1px solid #e4ece4;
+}
+.results-filters.visible {display:block;}
+.filter-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:13px;
+  font-weight:bold;
+}
+.filter-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.filter-grid label {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:12px;
+  font-weight:bold;
+  color:var(--muted);
+}
+.filter-grid input,.filter-grid select {
+  width:100%;
+  padding:11px;
+  border:1px solid #dce5dc;
+  border-radius:8px;
+  background:white;
+}
+.clear {
+  background:none;
+  border:0;
+  color:var(--green2);
+  font-weight:bold;
+}
+.empty {
+  display:none;
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.mobile-nav {display:none;}
+
+@media(max-width:850px) {
+  .categories {grid-template-columns:repeat(3,1fr);}
+  .listings {grid-template-columns:repeat(3,1fr);}
+  nav {gap:15px;}
+}
+
+@media(max-width:600px) {
+  body {padding-bottom:70px;}
+  header {height:65px;padding:8px 15px;}
+  .logo-b {font-size:40px;}
+  .logo-name {font-size:21px;}
+  nav,.signin {display:none;}
+  .menu {display:block;}
+
+  main {padding:0 13px 20px;}
+  .hero {display:flex;flex-direction:column;}
+  .hero-content {padding:25px 17px 17px;}
+  .hero h1 {font-size:36px;letter-spacing:-1px;}
+  .hero p {font-size:15px;line-height:1.5;}
+  .search {margin-top:18px;gap:3px;}
+  .search input {font-size:12px;padding:10px 5px;}
+  .search select {font-size:10px;padding:8px 3px;max-width:95px;}
+  .search button {font-size:11px;padding:12px 11px;}
+  .hero-image {height:170px;min-height:170px;}
+  .hero-image img {object-position:center 40%;}
+
+  .categories {gap:9px;margin:13px 0 22px;}
+  .category {height:92px;border-radius:11px;}
+  .category strong {font-size:11px;left:8px;bottom:8px;}
+
+  .section-heading h2 {font-size:21px;}
+  .view-all {font-size:12px;}
+  .listings {grid-template-columns:repeat(2,1fr);gap:10px;}
+  .listing-photo {height:120px;}
+  .details {padding:9px;}
+  .product-name {font-size:12px;}
+  .price {font-size:13px;}
+  .location {font-size:11px;}
+
+  .filter-grid {grid-template-columns:repeat(2,1fr);}
+  .filter-grid input,.filter-grid select {padding:9px;font-size:12px;}
+
+  .seller-banner {padding:15px 11px;gap:9px;}
+  .seller-banner h3 {font-size:14px;}
+  .seller-banner p {font-size:11px;}
+  .seller-banner button {font-size:11px;padding:11px;}
+
+  footer {display:none;}
+
+  .mobile-nav {
+    display:flex;
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    height:68px;
+    background:var(--green);
+    align-items:center;
+    justify-content:space-around;
+    z-index:20;
+  }
+  .mobile-nav a {
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    font-size:11px;
+  }
+  .mobile-nav a.active {color:var(--lime);}
+  .nav-icon {font-size:24px;}
+  .sell-circle {
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:var(--lime);
+    color:var(--green);
+    display:grid;
+    place-items:center;
+    font-size:31px;
+    font-weight:bold;
+    margin-top:-20px;
+    border:4px solid var(--green);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="#" class="logo">
+    <span class="logo-b">B</span>
+    <span>
+      <span class="logo-name">Balmart</span>
+      <small>Discover, Buy, Save More.</small>
+    </span>
+  </a>
+
+  <nav>
+    <a href="#">Home</a>
+    <a href="#categories">Explore</a>
+    <a href="#sell">Sell</a>
+    <a href="#help">Help</a>
+  </nav>
+
+  <button class="signin" onclick="alert('Connect account registration here.')">
+    Sign In / Register
+  </button>
+  <button class="menu" onclick="document.getElementById('mobileMenu').hidden=!document.getElementById('mobileMenu').hidden">☰</button>
+</header>
+
+<nav id="mobileMenu" hidden style="background:#003b20;padding:15px;color:white;position:sticky;top:65px;z-index:9">
+  <a href="#" style="margin-right:20px">Home</a>
+  <a href="#categories" style="margin-right:20px">Explore</a>
+  <a href="#sell" style="margin-right:20px">Sell</a>
+  <a href="#help">Help</a>
+</nav>
+
+<main>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>Your marketplace,<br><span>reimagined.</span></h1>
+    <p>Your next great find is closer than you think.</p>
+
+    <form class="search" id="searchForm">
+      <span>⌕</span>
+      <input id="searchInput" placeholder="Search for products, services..." aria-label="Search">
+      <select id="location">
+        <option>Kampala</option>
+        <option>Wakiso</option>
+        <option>Entebbe</option>
+        <option>Mukono</option>
+        <option>All Uganda</option>
+      </select>
+      <button type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=85" alt="Person using a smartphone">
+  </div>
+</section>
+
+<section class="categories" id="categories">
+  <a class="category" href="#featured">
+    <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80" alt="Laptop">
+    <strong>Electronics</strong>
+  </a>
+  <a class="category" href="#featured">
+    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=500&q=80" alt="Furniture">
+    <strong>Home & Living</strong>
+  </a>
+  <a class="category" href="#featured">
+    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=500&q=80" alt="House">
+    <strong>Property</strong>
+  </a>
+  <a class="category" href="#featured">
+    <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=500&q=80" alt="Car">
+    <strong>Vehicles</strong>
+  </a>
+  <a class="category" href="#featured">
+    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=500&q=80" alt="Fashion">
+    <strong>Fashion</strong>
+  </a>
+  <a class="category" href="#featured">
+    <img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=500&q=80" alt="Services">
+    <strong>Services</strong>
+  </a>
+</section>
+
+<section id="featured">
+  <div class="section-heading">
+    <h2 id="listingHeading">Featured Listings</h2>
+    <a href="#featured" class="view-all">View all →</a>
+  </div>
+
+  <!-- Price and category filters appear only after a search -->
+  <div class="results-filters" id="resultsFilters">
+    <div class="filter-heading">
+      <span>Refine your search</span>
+      <button class="clear" id="clearFilters" type="button">Clear filters</button>
+    </div>
+
+    <div class="filter-grid">
+      <label>Category
+        <select id="categoryFilter">
+          <option value="">All categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="home">Home & Living</option>
+          <option value="property">Property</option>
+          <option value="vehicles">Vehicles</option>
+          <option value="fashion">Fashion</option>
+          <option value="services">Services</option>
+        </select>
+      </label>
+
+      <label>Minimum price (UGX)
+        <input type="number" id="minPrice" min="0" placeholder="e.g. 100000">
+      </label>
+
+      <label>Maximum price (UGX)
+        <input type="number" id="maxPrice" min="0" placeholder="e.g. 700000">
+      </label>
+
+      <label>Sort results
+        <select id="sortOrder">
+          <option value="relevance">Most relevant</option>
+          <option value="low">Lowest price</option>
+          <option value="high">Highest price</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="listings" id="listingGrid">
+
+    <article class="listing" data-category="electronics" data-price="650000" data-search="smartphone phone electronics samsung">
+      <div class="listing-photo">
+        <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80" alt="Smartphone">
+        <button class="heart" onclick="saveItem(this)">♡</button>
+      </div>
+      <div class="details">
+        <div class="product-name">Smartphone — 128GB</div>
+        <div class="price">UGX 650,000</div>
+        <div class="location">📍 Kampala</div>
+      </div>
+    </article>
+
+    <article class="listing" data-category="home" data-price="850000" data-search="sofa furniture couch home living">
+      <div class="listing-photo">
+        <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80" alt="Sofa">
+        <button class="heart" onclick="saveItem(this)">♡</button>
+      </div>
+      <div class="details">
+        <div class="product-name">Modern Sofa</div>
+        <div class="price">UGX 850,000</div>
+        <div class="location">📍 Wakiso</div>
+      </div>
+    </article>
+
+    <article class="listing" data-category="property" data-price="120000000" data-search="house residential property home">
+      <div class="listing-photo">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" alt="House">
+        <button class="heart" onclick="saveItem(this)">♡</button>
+      </div>
+      <div class="details">
+        <div class="product-name">Residential House</div>
+        <div class="price">UGX 120,000,000</div>
+        <div class="location">📍 Mukono</div>
+      </div>
+    </article>
+
+    <article class="listing" data-category="vehicles" data-price="420000" data-search="mountain bicycle bike">
+      <div class="listing-photo">
+        <img src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80" alt="Bicycle">
+        <button class="heart" onclick="saveItem(this)">♡</button>
+      </div>
+      <div class="details">
+        <div class="product-name">Mountain Bicycle</div>
+        <div class="price">UGX 420,000</div>
+        <div class="location">📍 Entebbe</div>
+      </div>
+    </article>
+
+    <article class="listing" data-category="services" data-price="" data-search="electrical installation electrician services">
+      <div class="listing-photo">
+        <img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=600&q=80" alt="Electrical work">
+        <button class="heart" onclick="saveItem(this)">♡</button>
+      </div>
+      <div class="details">
+        <div class="product-name">Electrical Installation</div>
+        <div class="price">Quote on request</div>
+        <div class="location">📍 Kampala</div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="empty" id="emptyState">
+    No matching listings found. Try changing your search or price range.
+  </div>
+</section>
+
+<section class="seller-banner" id="sell">
+  <div style="font-size:38px">♧</div>
+  <div class="message">
+    <h3>Ready to sell on Balmart?</h3>
+    <p>Reach more buyers across Uganda.</p>
+  </div>
+  <button onclick="alert('Connect seller registration here.')">Start selling →</button>
+</section>
+
+</main>
+
+<footer id="help">
+  <div class="footer-brand"><span>B</span> Balmart</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#help">Help</a>
+    <a href="#terms">Terms</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <strong style="color:#07572b;font-size:12px">Discover, Buy, Save More.</strong>
+</footer>
+
+<div class="mobile-nav">
+  <a class="active" href="#"><span class="nav-icon">⌂</span>Home</a>
+  <a href="#saved"><span class="nav-icon">♡</span>Saved</a>
+  <a href="#sell"><span class="sell-circle">+</span>Sell</a>
+  <a href="#messages"><span class="nav-icon">▢</span>Messages</a>
+  <a href="#profile"><span class="nav-icon">♙</span>Profile</a>
+</div>
+
+<script>
+function saveItem(button) {
+  button.classList.toggle("saved");
+  button.textContent = button.classList.contains("saved") ? "♥" : "♡";
+}
+
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const filters = document.getElementById("resultsFilters");
+const grid = document.getElementById("listingGrid");
+const heading = document.getElementById("listingHeading");
+const emptyState = document.getElementById("emptyState");
+
+function filterListings() {
+  const query = searchInput.value.trim().toLowerCase();
+  const category = document.getElementById("categoryFilter").value;
+  const minValue = document.getElementById("minPrice").value;
+  const maxValue = document.getElementById("maxPrice").value;
+  const min = minValue === "" ? null : Number(minValue);
+  const max = maxValue === "" ? null : Number(maxValue);
+  const sort = document.getElementById("sortOrder").value;
+
+  const cards = Array.from(grid.querySelectorAll(".listing"));
+  let visible = [];
+
+  cards.forEach(card => {
+    const words = card.dataset.search + " " + card.innerText.toLowerCase();
+    const textMatch = !query || words.includes(query);
+    const categoryMatch = !category || card.dataset.category === category;
+
+    const price = card.dataset.price === ""
+      ? null : Number(card.dataset.price);
+
+    const priceMatch =
+      (min === null && max === null) ||
+      (price !== null &&
+       (min === null || price >= min) &&
+       (max === null || price <= max));
+
+    const match = textMatch && categoryMatch && priceMatch;
+
+    card.style.display = match ? "" : "none";
+    if (match) visible.push(card);
+  });
+
+  if (sort === "low" || sort === "high") {
+    visible.sort((a,b) => {
+      const pa = a.dataset.price === "" ? Infinity : Number(a.dataset.price);
+      const pb = b.dataset.price === "" ? Infinity : Number(b.dataset.price);
+      return sort === "low" ? pa - pb : pb - pa;
+    });
+    visible.forEach(card => grid.appendChild(card));
+  }
+
+  emptyState.style.display = visible.length ? "none" : "block";
+}
+
+searchForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  filters.classList.add("visible");
+
+  const query = searchInput.value.trim();
+  heading.textContent = query
+    ? 'Search results for "' + query + '"'
+    : "All listings";
+
+  filterListings();
+
+  document.getElementById("featured").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+});
+
+["categoryFilter","minPrice","maxPrice","sortOrder"].forEach(id => {
+  document.getElementById(id).addEventListener("change", filterListings);
+});
+
+document.getElementById("clearFilters").addEventListener("click", function() {
+  document.getElementById("categoryFilter").value = "";
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  document.getElementById("sortOrder").value = "relevance";
+  filterListings();
+});
+</script>
+
+</body>
+</html>
