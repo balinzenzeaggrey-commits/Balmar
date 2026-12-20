@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
 
   // Balmart currently serves Uganda. SMSUG examples use local 07xxxxxxxx format.
   const ugandaPhone = phone.replace(/^\+256/, "0");
-  if (!/^07[0--9]{8}$/.test(ugandaPhone)) {
+  if (!/^07[0-9]{8}$/.test(ugandaPhone)) {
     return jsonError("Only valid Ugandan mobile numbers are supported", 400);
   }
 
