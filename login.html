@@ -1,1 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Balmart</title><link rel="stylesheet" href="styles.css"></head><body><header class="top"><a class="brand" href="index.html"><span class="mark">B</span>Balmart</a><nav><a href="browse.html">Explore</a><a href="sell.html">Sell</a><a href="help.html">Help</a></nav></header><main class="page narrow"><div class="panel"><span class="eyebrow">WELCOME BACK</span><h1>Sign in to Balmart.</h1><form id="login-form" class="form-grid"><label class="full">Phone number or email<input required name="identity" autocomplete="username"></label><label class="full">Password<input required name="password" type="password" autocomplete="current-password"></label><button class="button full">Continue</button></form><p id="login-message" class="muted">Account sign-in will be activated when authentication is connected.</p><p>New to Balmart? <a href="sell.html">Start a seller application</a></p></div></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#003b20"><title>Sign in or create account | Balmart</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.auth-shell{max-width:520px;margin:34px auto;padding:0 16px 40px}.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,5vw,34px);box-shadow:var(--shadow)}
+.auth-card h1{font-size:clamp(27px,5vw,36px);margin:7px 0 8px;color:var(--forest)}.auth-intro{color:var(--muted);line-height:1.55;margin:0 0 20px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#edf4ed;border-radius:12px;padding:5px;margin:18px 0}
+.auth-tabs button{border:0;border-radius:9px;padding:11px;background:transparent;color:var(--ink);font-weight:750;cursor:pointer}.auth-tabs button[aria-selected=true]{background:#fff;color:var(--forest);box-shadow:0 2px 8px #002c1815}
+.auth-field{display:block;margin:13px 0;color:var(--ink);font-size:13px;font-weight:700}.auth-field input{display:block;width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-weight:500;min-height:46px}
+.auth-primary,.oauth-button{width:100%;border:0;border-radius:11px;min-height:48px;padding:12px 16px;font-weight:800;cursor:pointer}.auth-primary{background:var(--forest);color:#fff;margin-top:8px}.oauth-button{background:#fff;border:1px solid var(--line);color:var(--ink);margin:6px 0;display:flex;align-items:center;justify-content:center;gap:10px}.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}.auth-link{border:0;background:none;color:var(--forest);font-weight:750;text-decoration:underline;cursor:pointer;padding:5px 0}.auth-message{margin:15px 0 0;padding:12px;border-radius:10px;background:#eff6ef;color:#164b30;font-size:13px;line-height:1.5}.auth-message.error{background:#fff0ed;color:#8c2c1d}.auth-small{font-size:12px;color:var(--muted);line-height:1.5}.auth-hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="site-header">
+ <a class="brand" href="index.html" aria-label="Balmart home"><span class="brand-mark">B</span><span><span class="brand-name">Balmart</span><span class="brand-tag">Discover, Buy, Save More.</span></span></a>
+ <nav class="main-nav" id="mainNav"><a href="index.html">Home</a><a href="categories.html">Explore</a><a href="sell.html">Sell</a><a href="help.html">Help</a></nav>
+ <div class="header-actions"><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</header>
+<main class="auth-shell"><section class="auth-card">
+ <span class="eyebrow">YOUR BALTART ACCOUNT</span>
+ <h1 id="auth-heading">Welcome to Balmart.</h1>
+ <p class="auth-intro" id="auth-intro">Sign in to continue, or create an account to buy and sell across Uganda.</p>
+ <div class="auth-tabs" role="tablist" aria-label="Account access">
+  <button type="button" id="tab-signin" role="tab" aria-selected="true">Sign in</button>
+  <button type="button" id="tab-signup" role="tab" aria-selected="false">Create account</button>
+ </div>
+ <div id="oauth-options">
+  <button class="oauth-button" id="google-signin" type="button"><strong>G</strong> Continue with Google</button>
+  <button class="oauth-button" id="apple-signin" type="button"><strong>●</strong> Continue with Apple</button>
+  <div class="auth-divider">or use your details</div>
+ </div>
+ <form id="auth-form">
+  <label class="auth-field auth-hidden" id="name-wrap">Full name<input name="full_name" autocomplete="name" placeholder="Your name"></label>
+  <label class="auth-field">Email address or phone number<input name="identity" id="identity" autocomplete="username" required placeholder="name@example.com or +256…"></label>
+  <label class="auth-field">Password<input name="password" id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></label>
+  <label class="auth-field auth-hidden" id="confirm-wrap">Confirm password<input name="confirm_password" id="confirm-password" type="password" autocomplete="new-password" minlength="8"></label>
+  <button class="auth-primary" id="auth-submit" type="submit">Sign in</button>
+ </form>
+ <div id="verify-wrap" class="auth-hidden">
+  <p class="auth-small">Enter the verification code sent to your phone or email.</p>
+  <label class="auth-field">Verification code<input id="verify-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter code"></label>
+  <button class="auth-primary" id="verify-button" type="button">Verify account</button>
+  <button class="auth-link" id="resend-button" type="button">Resend code</button>
+ </div>
+ <p class="auth-small" id="forgot-wrap"><button class="auth-link" id="forgot-button" type="button">Forgot password?</button></p>
+ <p id="auth-message" class="auth-message auth-hidden" role="status" aria-live="polite"></p>
+ <p class="auth-small" style="margin-top:18px">By continuing, you agree to Balmart’s <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="app.js" defer></script>
+</body></html>
