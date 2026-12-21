@@ -1,1 +1,62 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Balmart</title><link rel="stylesheet" href="styles.css"></head><body><header class="top"><a class="brand" href="index.html"><span class="mark">B</span>Balmart</a><nav><a href="browse.html">Explore</a><a href="sell.html">Sell</a><a href="help.html">Help</a></nav></header><main class="page narrow"><div class="panel"><span class="eyebrow">WELCOME BACK</span><h1>Sign in to Balmart.</h1><form id="login-form" class="form-grid"><label class="full">Phone number or email<input required name="identity" autocomplete="username"></label><label class="full">Password<input required name="password" type="password" autocomplete="current-password"></label><button class="button full">Continue</button></form><p id="login-message" class="muted">Account sign-in will be activated when authentication is connected.</p><p>New to Balmart? <a href="sell.html">Start a seller application</a></p></div></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#003b20">
+<title>Create account | Balmart</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Balmart home"><span class="mark">B</span><span>Balmart</span></a>
+  <nav aria-label="Main navigation">
+    <a href="browse.html">Explore</a>
+    <a href="sell.html">Sell</a>
+    <a href="help.html">Help</a>
+  </nav>
+</header>
+<main class="page narrow">
+  <section class="panel">
+    <span class="eyebrow">JOIN BALMART</span>
+    <h1>Create your account.</h1>
+    <p class="intro">Use an email address or Ugandan phone number. Your password will be used for future sign-ins.</p>
+    <form id="register-form" class="form-grid" novalidate>
+      <label class="full">Full name
+        <input name="full_name" type="text" autocomplete="name" placeholder="Enter your full name" required>
+      </label>
+      <label class="full">Email or phone number
+        <input name="identity" type="text" autocomplete="username" placeholder="Email or 07XX XXX XXX" required>
+      </label>
+      <label class="full">Region / District
+        <input name="district" type="text" autocomplete="address-level2" placeholder="e.g. Wakiso" required>
+      </label>
+      <label class="full">Password
+        <input name="password" type="password" autocomplete="new-password" placeholder="Create a password" required minlength="8">
+      </label>
+      <label class="full">Confirm password
+        <input name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter your password" required minlength="8">
+      </label>
+      <button class="button full" type="submit">Create account</button>
+    </form>
+    <p id="login-message" class="muted" role="status" aria-live="polite">Already registered? <a href="profile.html">Sign in</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+<script>
+document.getElementById('register-form').addEventListener('submit', function(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const password = form.elements.password.value;
+  const confirm = form.elements.confirm_password.value;
+  const message = document.getElementById('login-message');
+  if (password !== confirm) {
+    message.textContent = 'Your passwords do not match. Please check and try again.';
+    form.elements.confirm_password.focus();
+    return;
+  }
+  message.textContent = 'The registration screen is ready. Account creation still needs to be connected to Balmart authentication.';
+});
+</script>
+</body>
+</html>
