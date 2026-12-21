@@ -20,7 +20,7 @@
  <div class="header-actions"><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
 </header>
 <main class="auth-shell"><section class="auth-card">
- <span class="eyebrow">YOUR BALTART ACCOUNT</span>
+ <span class="eyebrow">YOUR Balmart ACCOUNT</span>
  <h1 id="auth-heading">Welcome to Balmart.</h1>
  <p class="auth-intro" id="auth-intro">Sign in to continue, or create an account to buy and sell across Uganda.</p>
  <div class="auth-tabs" role="tablist" aria-label="Account access">
@@ -38,6 +38,11 @@
   <label class="auth-field">Password<input name="password" id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></label>
   <label class="auth-field auth-hidden" id="confirm-wrap">Confirm password<input name="confirm_password" id="confirm-password" type="password" autocomplete="new-password" minlength="8"></label>
   <button class="auth-primary" id="auth-submit" type="submit">Sign in</button>
+ </form>
+ <form id="reset-form" class="auth-hidden">
+  <label class="auth-field">New password<input id="new-password" type="password" minlength="8" autocomplete="new-password" required></label>
+  <label class="auth-field">Confirm new password<input id="new-password-confirm" type="password" minlength="8" autocomplete="new-password" required></label>
+  <button class="auth-primary" type="submit">Save new password</button>
  </form>
  <div id="verify-wrap" class="auth-hidden">
   <p class="auth-small">Enter the verification code sent to your phone or email.</p>
