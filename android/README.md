@@ -12,7 +12,7 @@ The GitHub Actions workflow builds a debug APK and uploads it as the
 a release build signed with a private Android signing key is required for
 Google Play distribution.
 
-The CI workflow installs only the Android SDK platform and build-tools
-packages required by this project.
+The CI workflow installs the Android SDK platform and build-tools directly
+with sdkmanager before running the Gradle build.
 
 Build branch: android-app-foundation.
