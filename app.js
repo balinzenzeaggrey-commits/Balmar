@@ -46,4 +46,47 @@
  const savedGrid=$('#savedGrid');if(savedGrid){const ids=readSaved();renderProducts(savedGrid,products.filter(p=>ids.includes(p.id)));if(!ids.length)$('#savedEmpty').hidden=false;}
  const detail=$('#productDetail');if(detail){const id=new URLSearchParams(location.search).get('id'),p=products.find(x=>x.id===id)||products[0];detail.innerHTML=`<div class="product-detail"><img src="${p.image}" alt="${p.name}"><div><h1>${p.name}</h1><p class="price">${money(p.price)}</p><p class="place">📍 ${p.location}</p><p>${p.description}</p><p class="page-intro">Seller details and direct contact will appear when this listing is connected to a verified seller account.</p><button class="cta-button" id="contactSeller">Contact seller</button></div></div>`;$('#contactSeller').addEventListener('click',()=>openDialog('Contact seller','<p class="page-intro">Seller contact and messaging will be enabled when verified seller accounts are connected.</p>'));}
  const contactForm=$('#contactForm');if(contactForm)contactForm.addEventListener('submit',e=>{e.preventDefault();$('#formNote').textContent='Thanks. This demo form is ready for backend connection.';});
+
+ // Replace the illustrative catalogue with approved, live seller listings when available.
+ async function loadLiveMarketplaceListings(){
+  const client=window.balmartSupabase;
+  if(!client)return;
+  const {data,error}=await client.from('marketplace_listings')
+   .select('id,title,description,category,price,location,contact_phone,image_urls,created_at')
+   .eq('status','active').order('created_at',{ascending:false});
+  if(error||!Array.isArray(data)||!data.length)return;
+  const live=data.map(item=>({
+   id:item.id,name:item.title,category:item.category,price:item.price===null?null:Number(item.price),
+   location:item.location,image:Array.isArray(item.image_urls)&&item.image_urls[0]?item.image_urls[0]:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85',
+   description:item.description,contact_phone:item.contact_phone,isLive:true
+  }));
+  products.splice(0,products.length,...live);
+
+  if(listingGrid){
+   const params=new URLSearchParams(location.search),cat=params.get('category')||'',query=params.get('q')||'';
+   renderProducts(listingGrid,products.filter(p=>(!cat||p.category===cat)&&(!query||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.toLowerCase()))));
+  }
+  if(catGrid){
+   const cat=new URLSearchParams(location.search).get('category')||'';
+   renderProducts(catGrid,products.filter(p=>!cat||p.category===cat));
+   const count=$('#resultCount');if(count)count.textContent=products.filter(p=>!cat||p.category===cat).length+' listings';
+  }
+  if(resultFilters)$('#filterCategory').dispatchEvent(new Event('change'));
+  if(savedGrid){const ids=readSaved();renderProducts(savedGrid,products.filter(p=>ids.includes(p.id)));if(!ids.length)$('#savedEmpty').hidden=false;}
+  if(detail){
+   const id=new URLSearchParams(location.search).get('id');
+   const p=products.find(item=>item.id===id);
+   if(p){
+    detail.innerHTML=`<div class="product-detail"><img src="${p.image}" alt="${p.name}"><div><h1>${p.name}</h1><p class="price">${money(p.price)}</p><p class="place">📍 ${p.location}</p><p>${p.description}</p><button class="cta-button" id="contactSeller">Contact seller</button></div></div>`;
+    $('#contactSeller').addEventListener('click',()=>{
+     if(p.contact_phone){
+      const phone=p.contact_phone.replace(/[^+0-9]/g,'');
+      openDialog('Contact seller','<p class="page-intro">Contact the seller directly about this listing.</p><p><a class="dialog-action" href="tel:'+phone+'">Call seller</a></p><p><a class="dialog-action" target="_blank" rel="noopener" href="https://wa.me/'+phone.replace(/^\+/,'')+'">WhatsApp seller</a></p>');
+     }else openDialog('Contact seller','<p class="page-intro">Seller contact details are not available for this listing yet.</p>');
+    });
+   }
+  }
+ }
+ loadLiveMarketplaceListings();
+
 })();
