@@ -32,6 +32,27 @@
   if(input&&query)input.value=query;
   if(form)form.addEventListener('submit',e=>{e.preventDefault();location.href='category.html?q='+encodeURIComponent(input.value.trim());});
  }
+ // Browse, vehicle, service and property pages share the demo catalogue.
+ const browseGrid=$('#browse-listings');
+ if(browseGrid){
+  const params=new URLSearchParams(location.search);
+  const pageCategory=current==='vehicles'?'vehicles':current==='services'?'services':current==='property'?'property':'';
+  const search=$('#search-input'), category=$('#category-filter'), district=$('#location-filter');
+  const categoryMap={Electronics:'electronics',Home:'home',Fashion:'fashion',Vehicles:'vehicles',Property:'property',Services:'services',Agriculture:'agriculture',Equipment:'equipment'};
+  const applyBrowseFilters=()=>{
+   const q=(search?.value||params.get('q')||'').trim().toLowerCase();
+   const selected=pageCategory||(categoryMap[category?.value]||category?.value?.toLowerCase()||params.get('category')||'');
+   const place=(district?.value||'').trim().toLowerCase();
+   const items=products.filter(p=>(!selected||p.category===selected)&&(!q||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(q))&&(!place||p.location.toLowerCase().includes(place)));
+   renderProducts(browseGrid,items);
+   if(!items.length)browseGrid.innerHTML='<p class="empty-state" style="display:block">No matching demo listings found. Try another search or category.</p>';
+  };
+  if(search&&params.get('q'))search.value=params.get('q');
+  if(category&&pageCategory)category.value=pageCategory[0].toUpperCase()+pageCategory.slice(1);
+  const filterForm=$('#filter-form');
+  if(filterForm)filterForm.addEventListener('submit',e=>{e.preventDefault();applyBrowseFilters();});
+  else applyBrowseFilters();
+ }
  const categoryGrid=$('#categoryGrid');
  if(categoryGrid){const categories=[['Electronics','electronics','https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80'],['Home & Living','home','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80'],['Property','property','https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80'],['Vehicles','vehicles','https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=600&q=80'],['Fashion','fashion','https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80'],['Services','services','https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=600&q=80']];categoryGrid.innerHTML=categories.map(c=>`<a class="category" href="category.html?category=${c[1]}"><img src="${c[2]}" alt="${c[0]}"><strong>${c[0]}</strong></a>`).join('');}
  const catGrid=$('#categoryListings');if(catGrid){const c=new URLSearchParams(location.search).get('category')||'';renderProducts(catGrid,products.filter(p=>!c||p.category===c));const names={electronics:'Electronics',home:'Home & Living',property:'Property',vehicles:'Vehicles',fashion:'Fashion',services:'Services'};const h=$('#categoryTitle');if(h)h.textContent=names[c]||'All listings';}
