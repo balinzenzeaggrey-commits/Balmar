@@ -85,6 +85,7 @@
       }
     }
 
+    showMessage(statusBox, "Your account is ready. Complete the seller application to start selling on Balmart.");
     applicationSection.hidden = false;
     listingSection.hidden = true;
   }
