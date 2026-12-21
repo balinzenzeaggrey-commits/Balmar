@@ -16,3 +16,6 @@ The CI workflow installs the Android SDK platform and build-tools directly
 with sdkmanager before running the Gradle build.
 
 Build branch: android-app-foundation.
+
+
+Launcher icon resources are included under app/src/main/res; rebuild after all icon resources are committed.
