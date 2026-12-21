@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - android-app-foundation
+      - approved-ebony-balmart-icon
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
