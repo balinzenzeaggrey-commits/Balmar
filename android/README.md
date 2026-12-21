@@ -11,3 +11,5 @@ The GitHub Actions workflow builds a debug APK and uploads it as the
 `Balmart-Android-APK` artifact. This debug APK can be installed for testing;
 a release build signed with a private Android signing key is required for
 Google Play distribution.
+
+Build branch: android-app-foundation.
