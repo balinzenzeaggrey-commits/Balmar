@@ -1,4 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#003b20"><title>Sell on Balmart | Balmart</title><link rel="stylesheet" href="styles.css"></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#003b20">
+ <title>Sell on Balmart | Balmart</title>
+ <link rel="stylesheet" href="styles.css">
+</head>
+<body>
 <header class="site-header">
  <a class="brand" href="index.html" aria-label="Balmart home"><span class="brand-mark">B</span><span><span class="brand-name">Balmart</span><span class="brand-tag">Discover, Buy, Save More.</span></span></a>
  <nav class="main-nav" id="mainNav">
@@ -6,9 +15,68 @@
  </nav>
  <div class="header-actions"><a class="profile-link" href="profile.html" aria-label="Profile">♙</a><a class="signin" href="profile.html">Sign in / Register</a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
 </header>
-<main><section class="page-wrap"><h1 class="page-title">Start selling on Balmart</h1><p class="page-intro">Prepare your seller listing. Account verification and publishing will be connected to the backend.</p><form id="contactForm" class="page-link"><label class="dialog-field">What are you selling?<select><option>Choose a category</option><option>Electronics</option><option>Home &amp; Living</option><option>Property</option><option>Vehicles</option><option>Fashion</option><option>Services</option></select></label><label class="dialog-field">Listing title<input required placeholder="Enter product or service name"></label><label class="dialog-field">Your phone number<input required type="tel" placeholder="07XX XXX XXX"></label><button class="cta-button">Continue</button><p id="formNote" class="page-intro"></p></form></section></main>
-<footer class="site-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark">B</span><span class="brand-name">Balmart</span></a>
-<nav class="footer-links"><a href="help.html">Help</a><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav><span class="footer-tagline">Discover, Buy, Save More.</span></footer>
+
+<main>
+ <section class="page-wrap seller-workspace">
+  <h1 class="page-title">Start selling on Balmart</h1>
+  <p class="page-intro">Apply to become a verified seller. Once approved, you can submit products and manage your listings.</p>
+  <p id="sellerStatus" class="seller-status" role="status" aria-live="polite">Checking your account…</p>
+
+  <section id="sellerApplicationSection" class="seller-panel" hidden>
+   <h2>Seller application</h2>
+   <p class="page-intro">Complete your details and attach an identity document. Your application will be reviewed by Balmart before you can publish listings.</p>
+   <form id="sellerApplicationForm" class="seller-form">
+    <label class="dialog-field">Seller type
+     <select name="seller_type" required><option value="Individual">Individual</option><option value="Registered business">Registered business</option></select>
+    </label>
+    <label class="dialog-field">Full name<input name="full_name" required autocomplete="name" maxlength="160" placeholder="Your full legal name"></label>
+    <label class="dialog-field">Phone number<input name="phone" required type="tel" autocomplete="tel" placeholder="07XX XXX XXX"></label>
+    <label class="dialog-field">District / location<input name="location" required maxlength="160" placeholder="e.g. Wakiso, Uganda"></label>
+    <label class="dialog-field">Business name (if applicable)<input name="business_name" maxlength="160" placeholder="Registered or trading name"></label>
+    <label class="dialog-field">Business category
+     <select name="business_category"><option value="">Choose a category</option><option>Electronics</option><option>Vehicles</option><option>Property</option><option>Fashion</option><option>Home & Living</option><option>Agriculture</option><option>Beauty</option><option>Services</option><option>Food</option><option>Other</option></select>
+    </label>
+    <label class="dialog-field">Tell us briefly about what you sell<textarea name="description" rows="4" maxlength="2000" placeholder="Describe your business or the products you plan to sell"></textarea></label>
+    <label class="dialog-field">Identity document type
+     <select name="document_type" required><option value="national_id">National ID</option><option value="passport">Passport</option><option value="driving_permit">Driving permit</option><option value="business_registration">Business registration document</option></select>
+    </label>
+    <label class="dialog-field">Upload identity document (JPG, PNG or PDF; maximum 8 MB)
+     <input name="identity_document" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
+    </label>
+    <button class="cta-button" type="submit">Submit seller application</button>
+   </form>
+  </section>
+
+  <section id="listingSection" class="seller-panel" hidden>
+   <h2>Publish a listing</h2>
+   <p class="page-intro">Your seller account is approved. Submit a product or service listing for review.</p>
+   <form id="marketplaceListingForm" class="seller-form">
+    <label class="dialog-field">Listing title<input name="title" required minlength="3" maxlength="120" placeholder="What are you selling?"></label>
+    <label class="dialog-field">Category
+     <select name="category" required><option value="">Choose a category</option><option value="electronics">Electronics</option><option value="vehicles">Vehicles</option><option value="property">Property</option><option value="fashion">Fashion</option><option value="home">Home & Living</option><option value="agriculture">Agriculture</option><option value="beauty">Beauty</option><option value="services">Services</option><option value="food">Food</option><option value="equipment">Equipment</option><option value="other">Other</option></select>
+    </label>
+    <label class="dialog-field">Price in UGX (leave blank for quote on request)<input name="price" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 250000"></label>
+    <label class="dialog-field">Location<input name="location" required maxlength="160" placeholder="Town / district"></label>
+    <label class="dialog-field">Contact phone<input name="contact_phone" required type="tel" placeholder="07XX XXX XXX"></label>
+    <label class="dialog-field">Description<textarea name="description" required minlength="10" maxlength="5000" rows="5" placeholder="Describe the item, condition, features and delivery details"></textarea></label>
+    <label class="dialog-field">Product photos (1–5 photos, JPG/PNG/WebP, maximum 6 MB each)
+     <input name="product_images" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+    </label>
+    <button class="cta-button" type="submit">Submit listing for review</button>
+    <p id="listingMessage" class="seller-status" role="status" aria-live="polite"></p>
+   </form>
+   <div class="seller-listings">
+    <h3>Your submitted listings</h3>
+    <div id="myListings" class="seller-listings-list">Loading listings…</div>
+   </div>
+  </section>
+ </section>
+</main>
+
+<footer class="site-footer">
+ <a class="brand footer-brand" href="index.html"><span class="brand-mark">B</span><span class="brand-name">Balmart</span></a>
+ <nav class="footer-links"><a href="help.html">Help</a><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav><span class="footer-tagline">Discover, Buy, Save More.</span>
+</footer>
 
 <nav class="mobile-nav" aria-label="Mobile navigation">
  <a href="index.html" data-nav="home"><span class="nav-icon">⌂</span>Home</a>
@@ -19,4 +87,10 @@
 </nav>
 
 <div class="app-overlay" id="appOverlay" hidden><section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="dialog-close" id="closeDialog" type="button" aria-label="Close">×</button><div id="dialogContent"></div></section></div>
-<script src="app.js" defer></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>window.balmartSupabase=window.supabase.createClient(window.BALMART_SUPABASE_URL,window.BALMART_SUPABASE_PUBLISHABLE_KEY);</script>
+<script src="app.js" defer></script>
+<script src="seller.js" defer></script>
+</body>
+</html>
