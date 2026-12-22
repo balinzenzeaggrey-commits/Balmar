@@ -12,7 +12,7 @@
   };
 
   const normalizeUgandanPhone = (value) => {
-    let phone = value.replace(/[\\s()-]/g, '');
+    let phone = value.replace(/[\s()-]/g, '');
     if (phone.startsWith('0')) phone = '+256' + phone.slice(1);
     else if (phone.startsWith('256')) phone = '+' + phone;
     return phone;
