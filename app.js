@@ -201,19 +201,36 @@
    finally{if(button){button.disabled=false;button.textContent=original;}}
   });
  }
+ let profileAuthClient=null;
+ async function syncBalmartProfile(){
+  const client=profileAuthClient||await getBalmartAuthClient();
+  profileAuthClient=client;
+  let {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  // Recover a persisted session if the first read races the browser storage restore.
+  if(!data.session){
+   const refreshed=await client.auth.refreshSession();
+   if(!refreshed.error&&refreshed.data?.session)data=refreshed.data;
+  }
+  showBalmartProfile(data.session||null);
+  return data.session||null;
+ }
  async function initBalmartAuth(){
   try{
    const client=await getBalmartAuthClient();
-   const {data,error}=await client.auth.getSession();
-   if(error)throw error;
-   showBalmartProfile(data.session);
-   client.auth.onAuthStateChange((_event,session)=>showBalmartProfile(session));
+   profileAuthClient=client;
+   // Subscribe before reading the session so a sign-in event cannot be missed.
+   client.auth.onAuthStateChange((_event,session)=>showBalmartProfile(session||null));
+   await syncBalmartProfile();
   }catch(err){
    const message=document.getElementById('profileMessage')||document.getElementById('login-message');
    if(message)message.textContent=err.message||'Balmart sign-in service is temporarily unavailable. Please reload and try again.';
    console.error('Balmart authentication initialization failed:',err);
   }
  }
+ // Re-check the shared session whenever the profile page is restored from browser history.
+ window.addEventListener('pageshow',()=>{if(document.getElementById('profileSignInForm'))syncBalmartProfile().catch(err=>console.error('Balmart profile session refresh failed:',err));});
+ window.addEventListener('focus',()=>{if(document.getElementById('profileSignInForm'))syncBalmartProfile().catch(err=>console.error('Balmart profile session refresh failed:',err));});
  initBalmartAuth();
 
 })();
