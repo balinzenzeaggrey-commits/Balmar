@@ -200,3 +200,6 @@ main{max-width:1440px;margin:auto;padding:0 24px 26px}
   .page.narrow .form-grid input,.page.narrow .form-grid select{height:50px;font-size:16px}
   .page.narrow h1{font-size:38px;letter-spacing:-1.2px}
 }
+
+/* Keep account panels reliably switched by the native hidden state. */
+[hidden]{display:none!important}
