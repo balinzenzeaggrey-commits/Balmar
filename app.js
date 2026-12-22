@@ -114,7 +114,7 @@
  function showBalmartProfile(session){
   document.querySelectorAll('.signin').forEach(link=>{
    link.textContent='Sign in / Register';
-   link.href='profile.html#sign-in';
+   link.href='profile.html#profileSignInForm';
    link.hidden=Boolean(session);
   });
   document.querySelectorAll('.profile-link').forEach(link=>{
