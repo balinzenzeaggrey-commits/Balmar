@@ -1,32 +1,59 @@
-name: Balmart admin checks
+name: Balmart website checks
 on:
   push:
     branches: [main]
     paths:
-      - 'admin*.js'
-      - 'admin*.html'
-      - 'app.js'
-      - 'profile.html'
-      - 'login.html'
+      - '*.js'
+      - '*.html'
+      - '*.css'
+      - 'wrangler.jsonc'
       - '.github/workflows/admin-check.yml'
   pull_request:
     branches: [main]
 jobs:
-  syntax:
+  website:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check administrator JavaScript syntax
+      - name: Check every JavaScript file
         run: |
-          node --check app.js
-          node --check admin.js
-          node --check admin-extra.js
+          for file in *.js; do
+            node --check "$file"
+          done
+      - name: Check local page links and assets
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pages = fs.readdirSync('.').filter(file => file.endsWith('.html'));
+          const missing = [];
+          for (const page of pages) {
+            const html = fs.readFileSync(page, 'utf8');
+            for (const match of html.matchAll(/(?:href|src)=["']([^"']+)["']/g)) {
+              const target = match[1];
+              if (/^(https?:|mailto:|tel:|#|javascript:|data:)/i.test(target)) continue;
+              const pathname = decodeURIComponent(target.split(/[?#]/, 1)[0]);
+              if (pathname && !fs.existsSync(pathname)) missing.push(page + ' -> ' + target);
+            }
+          }
+          if (missing.length) {
+            console.error('Missing local links or assets:\n' + missing.join('\n'));
+            process.exit(1);
+          }
+          console.log('Checked ' + pages.length + ' HTML pages for missing local links and assets.');
+          const profile = fs.readFileSync('profile.html', 'utf8');
+          const app = fs.readFileSync('app.js', 'utf8');
+          if (!profile.includes('id="profileSignInForm"') || !app.includes('signInWithPassword')) {
+            throw new Error('Customer sign-in form or handler is missing.');
+          }
+          console.log('Customer sign-in form and handler are present.');
+          NODE
       - name: Check required management files
         run: |
           test -s admin.html
           test -s admin.css
           test -s admin.js
           test -s admin-extra.js
+          test -s admin-operations.js
