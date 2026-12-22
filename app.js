@@ -87,7 +87,7 @@
  function normalizeIdentity(value){
   const v=value.trim();
   if(v.includes('@'))return {email:v.toLowerCase()};
-  let phone=v.replace(/[\\s()-]/g,'');
+  let phone=v.replace(/[\s()-]/g,'');
   if(phone.startsWith('0'))phone='+256'+phone.slice(1);
   else if(phone.startsWith('256'))phone='+'+phone;
   else if(phone.startsWith('7'))phone='+256'+phone;
@@ -135,8 +135,8 @@
    if(note)note.textContent='Checking your account…';
    try{
     const client=await getBalmartAuthClient();
-    const identity=normalizeIdentity(profileForm.elements.identity.value);
-    const {data,error}=await client.auth.signInWithPassword({...identity,password:profileForm.elements.password.value});
+    const identity=normalizeIdentity(profileForm.elements.namedItem('identity').value);
+    const {data,error}=await client.auth.signInWithPassword({...identity,password:profileForm.elements.namedItem('password').value});
     if(error)throw error;
     if(!data.session)throw new Error('Sign-in completed without an active session. Please try again.');
     showBalmartProfile(data.session);
@@ -169,13 +169,13 @@
   register.addEventListener('submit',async event=>{
    event.preventDefault();
    const message=document.getElementById('login-message'),v=register.elements;
-   if(v.password.value!==v.confirm_password.value){message.textContent='Your passwords do not match.';v.confirm_password.focus();return;}
+   if(v.namedItem('password').value!==v.namedItem('confirm_password').value){message.textContent='Your passwords do not match.';v.namedItem('confirm_password').focus();return;}
    const button=register.querySelector('button[type="submit"]'),original=button?.textContent||'Create account';
    if(button){button.disabled=true;button.textContent='Creating account…';}
    try{
     const client=await getBalmartAuthClient();
-    const identity=normalizeIdentity(v.identity.value);
-    const {data,error}=await client.auth.signUp({...identity,password:v.password.value,options:{data:{full_name:v.full_name.value.trim(),district:v.district.value.trim()}}});
+    const identity=normalizeIdentity(v.namedItem('identity').value);
+    const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
     if(data.session)location.href='profile.html';
     else message.textContent='Account created. Check your email or phone for the verification link or code, then sign in.';
