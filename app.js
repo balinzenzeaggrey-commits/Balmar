@@ -223,7 +223,12 @@
    const client=await getBalmartAuthClient();
    profileAuthClient=client;
    // One listener per page; Supabase persists the session across Balmart pages.
-   client.auth.onAuthStateChange((_event,session)=>showBalmartProfile(session||null));
+   client.auth.onAuthStateChange((event,session)=>{
+    // INITIAL_SESSION is followed by the authoritative getSession() read below.
+    // Ignore its early callback so it cannot briefly reset an already signed-in profile.
+    if(event==='INITIAL_SESSION')return;
+    showBalmartProfile(session||null);
+   });
    await syncBalmartProfile();
   }catch(err){
    const message=document.getElementById('profileMessage')||document.getElementById('login-message');
