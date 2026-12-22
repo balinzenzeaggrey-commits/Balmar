@@ -70,15 +70,16 @@
 
  // Shared Balmart customer authentication across all public pages.
  const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co';
- const SUPABASE_KEY='sb_publishable_LvtHuAETehCc22Hcuzbxmw_Hcz6r1fy';
+ const SUPABASE_KEY='sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy';
+ let authClientPromise=null;
  function loadSupabase(){
   if(window.supabase?.createClient)return Promise.resolve(window.supabase);
   if(window.__balmartSupabaseLoading)return window.__balmartSupabaseLoading;
   window.__balmartSupabaseLoading=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js';
-   script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('Supabase library did not initialize.'));
-   script.onerror=()=>reject(new Error('Could not load the secure sign-in service. Check your internet connection.'));
+   script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('Supabase sign-in service did not initialize.'));
+   script.onerror=()=>reject(new Error('Could not load the secure sign-in service. Check your internet connection and reload.'));
    document.head.appendChild(script);
   });
   return window.__balmartSupabaseLoading;
@@ -86,68 +87,114 @@
  function normalizeIdentity(value){
   const v=value.trim();
   if(v.includes('@'))return {email:v.toLowerCase()};
-  let phone=v.replace(/[\s()-]/g,'');
+  let phone=v.replace(/[\\s()-]/g,'');
   if(phone.startsWith('0'))phone='+256'+phone.slice(1);
   else if(phone.startsWith('256'))phone='+'+phone;
   else if(phone.startsWith('7'))phone='+256'+phone;
   return {phone};
  }
+ function showBalmartProfile(session){
+  document.querySelectorAll('.signin').forEach(link=>{link.textContent=session?'My account':'Sign in / Register';link.href='profile.html';});
+  document.querySelectorAll('.profile-link').forEach(link=>{link.href='profile.html';link.setAttribute('aria-label',session?'My profile':'Sign in to profile');});
+  const form=document.getElementById('profileSignInForm');
+  const signed=document.getElementById('profileSignedIn');
+  const note=document.getElementById('profileMessage');
+  if(!form||!signed)return;
+  form.hidden=Boolean(session);
+  signed.hidden=!session;
+  if(session){
+   const user=session.user||{},meta=user.user_metadata||{};
+   const name=document.getElementById('profileName');
+   const identity=document.getElementById('profileIdentity');
+   if(name)name.textContent=meta.full_name||meta.name||'Balmart customer';
+   if(identity)identity.textContent=user.email||user.phone||'Signed-in account';
+   if(note)note.textContent='You are signed in. Your account will stay available as you move around Balmart.';
+  }else if(note){note.textContent='';}
+ }
+ function getBalmartAuthClient(){
+  if(!authClientPromise){
+   authClientPromise=loadSupabase().then(supabase=>{
+    const client=window.BalmartSupabase||(window.BalmartSupabase=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    }));
+    window.BalmartAuth=client;
+    return client;
+   });
+  }
+  return authClientPromise;
+ }
+ const profileForm=document.getElementById('profileSignInForm');
+ if(profileForm&&!profileForm.dataset.authBound){
+  profileForm.dataset.authBound='true';
+  profileForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const button=profileForm.querySelector('button[type="submit"]');
+   const note=document.getElementById('profileMessage');
+   const original=button?.textContent||'Sign in';
+   if(button){button.disabled=true;button.textContent='Signing in…';}
+   if(note)note.textContent='Checking your account…';
+   try{
+    const client=await getBalmartAuthClient();
+    const identity=normalizeIdentity(profileForm.elements.identity.value);
+    const {data,error}=await client.auth.signInWithPassword({...identity,password:profileForm.elements.password.value});
+    if(error)throw error;
+    if(!data.session)throw new Error('Sign-in completed without an active session. Please try again.');
+    showBalmartProfile(data.session);
+    profileForm.reset();
+   }catch(err){
+    if(note)note.textContent=err.message||'Sign-in failed. Check your details and try again.';
+   }finally{
+    if(button){button.disabled=false;button.textContent=original;}
+   }
+  });
+ }
+ const signOut=document.getElementById('profileSignOut');
+ if(signOut&&!signOut.dataset.authBound){
+  signOut.dataset.authBound='true';
+  signOut.addEventListener('click',async()=>{
+   signOut.disabled=true;
+   try{
+    const client=await getBalmartAuthClient();
+    const {error}=await client.auth.signOut();
+    if(error)throw error;
+   }catch(err){
+    const note=document.getElementById('profileMessage');
+    if(note)note.textContent=err.message||'Could not sign out. Please try again.';
+   }finally{signOut.disabled=false;}
+  });
+ }
+ const register=document.getElementById('register-form');
+ if(register&&!register.dataset.authBound){
+  register.dataset.authBound='true';
+  register.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const message=document.getElementById('login-message'),v=register.elements;
+   if(v.password.value!==v.confirm_password.value){message.textContent='Your passwords do not match.';v.confirm_password.focus();return;}
+   const button=register.querySelector('button[type="submit"]'),original=button?.textContent||'Create account';
+   if(button){button.disabled=true;button.textContent='Creating account…';}
+   try{
+    const client=await getBalmartAuthClient();
+    const identity=normalizeIdentity(v.identity.value);
+    const {data,error}=await client.auth.signUp({...identity,password:v.password.value,options:{data:{full_name:v.full_name.value.trim(),district:v.district.value.trim()}}});
+    if(error)throw error;
+    if(data.session)location.href='profile.html';
+    else message.textContent='Account created. Check your email or phone for the verification link or code, then sign in.';
+   }catch(err){message.textContent=err.message||'Account creation failed. Please try again.';}
+   finally{if(button){button.disabled=false;button.textContent=original;}}
+  });
+ }
  async function initBalmartAuth(){
   try{
-   await loadSupabase();
-   const client=window.BalmartSupabase||(window.BalmartSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-   }));
-   window.BalmartAuth=client;
-   const showProfile=session=>{
-    document.querySelectorAll('.signin').forEach(link=>{link.textContent=session?'My account':'Sign in / Register';link.href='profile.html';});
-    document.querySelectorAll('.profile-link').forEach(link=>{link.href='profile.html';link.setAttribute('aria-label',session?'My profile':'Sign in to profile');});
-    const form=document.getElementById('profileSignInForm'),signed=document.getElementById('profileSignedIn'),note=document.getElementById('profileMessage');
-    if(!form||!signed)return;
-    form.hidden=!!session;signed.hidden=!session;
-    if(session){
-     const user=session.user||{},meta=user.user_metadata||{};
-     document.getElementById('profileName').textContent=meta.full_name||meta.name||'Balmart customer';
-     document.getElementById('profileIdentity').textContent=user.email||user.phone||'Signed-in account';
-     if(note)note.textContent='You are signed in. Your account will stay available as you move around Balmart.';
-    }else if(note)note.textContent='';
-   };
-   const {data:{session},error}=await client.auth.getSession();if(error)throw error;
-   showProfile(session);client.auth.onAuthStateChange((_event,next)=>showProfile(next));
-   const form=document.getElementById('profileSignInForm');
-   if(form&&!form.dataset.authBound){
-    form.dataset.authBound='true';
-    form.addEventListener('submit',async event=>{
-     event.preventDefault();const button=form.querySelector('button[type="submit"]'),note=document.getElementById('profileMessage');
-     button.disabled=true;button.textContent='Signing in…';
-     try{
-      const identity=normalizeIdentity(form.elements.identity.value);
-      const {data,error}=await client.auth.signInWithPassword({...identity,password:form.elements.password.value});
-      if(error)throw error;showProfile(data.session);form.reset();
-     }catch(err){if(note)note.textContent=err.message||'Sign-in failed. Check your details and try again.';}
-     finally{button.disabled=false;button.textContent='Sign in';}
-    });
-   }
-   const signOut=document.getElementById('profileSignOut');
-   if(signOut&&!signOut.dataset.authBound){signOut.dataset.authBound='true';signOut.addEventListener('click',async()=>{signOut.disabled=true;const {error}=await client.auth.signOut();signOut.disabled=false;if(error)document.getElementById('profileMessage').textContent=error.message;});}
-   const register=document.getElementById('register-form');
-   if(register&&!register.dataset.authBound){
-    register.dataset.authBound='true';
-    register.addEventListener('submit',async event=>{
-     event.preventDefault();const message=document.getElementById('login-message'),v=register.elements;
-     if(v.password.value!==v.confirm_password.value){message.textContent='Your passwords do not match.';v.confirm_password.focus();return;}
-     const button=register.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Creating account…';
-     try{
-      const identity=normalizeIdentity(v.identity.value);
-      const {data,error}=await client.auth.signUp({...identity,password:v.password.value,options:{data:{full_name:v.full_name.value.trim(),district:v.district.value.trim()}}});
-      if(error)throw error;
-      if(data.session)location.href='profile.html';
-      else message.textContent='Account created. Check your email or phone for the verification link or code, then sign in.';
-     }catch(err){message.textContent=err.message||'Account creation failed. Please try again.';}
-     finally{button.disabled=false;button.textContent='Create account';}
-    });
-   }
-  }catch(err){const message=document.getElementById('profileMessage')||document.getElementById('login-message');if(message)message.textContent=err.message||'Balmart sign-in service is temporarily unavailable.';console.error('Balmart authentication initialization failed:',err);}
+   const client=await getBalmartAuthClient();
+   const {data,error}=await client.auth.getSession();
+   if(error)throw error;
+   showBalmartProfile(data.session);
+   client.auth.onAuthStateChange((_event,session)=>showBalmartProfile(session));
+  }catch(err){
+   const message=document.getElementById('profileMessage')||document.getElementById('login-message');
+   if(message)message.textContent=err.message||'Balmart sign-in service is temporarily unavailable. Please reload and try again.';
+   console.error('Balmart authentication initialization failed:',err);
+  }
  }
  initBalmartAuth();
 
