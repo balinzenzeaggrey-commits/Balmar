@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123f2d">
+<title>Balmart Control Centre</title>
+<link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script defer src="admin.js"></script>
+</head>
+<body>
+<section id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <a class="brand" href="index.html"><span class="brand-mark">B</span><span>Balmart</span></a>
+    <p class="eyebrow">PRIVATE ADMINISTRATION</p>
+    <h1>Control Centre</h1>
+    <p class="muted">Sign in with your authorized administrator account.</p>
+    <form id="adminLogin">
+      <label>Email address<input id="adminEmail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Sign in securely</button>
+      <p id="loginMessage" class="message" role="status"></p>
+    </form>
+    <a class="back-link" href="index.html">← Back to Balmart marketplace</a>
+  </div>
+</section>
+<div id="adminApp" class="app-shell" hidden>
+  <aside class="sidebar">
+    <a class="brand side-brand" href="admin.html"><span class="brand-mark">B</span><span>Balmart<small>CONTROL CENTRE</small></span></a>
+    <div class="side-label">MANAGEMENT</div>
+    <nav id="adminNav">
+      <button class="nav-item active" data-view="overview">▦ <span>Overview</span></button>
+      <button class="nav-item" data-view="sellers">♙ <span>Seller applications</span><b id="sellerBadge">0</b></button>
+      <button class="nav-item" data-view="listings">▣ <span>Listings</span><b id="listingBadge">0</b></button>
+      <button class="nav-item" data-view="verification">✓ <span>Identity checks</span><b id="verificationBadge">0</b></button>
+      <button class="nav-item" data-view="settings">⚙ <span>Website settings</span></button>
+      <button class="nav-item" data-view="activity">◷ <span>Activity log</span></button>
+    </nav>
+    <div class="sidebar-bottom"><span class="secure-dot"></span> Secure administrator session<button id="logoutBtn" class="logout">Sign out</button></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div><p class="eyebrow">BALMART ADMINISTRATION</p><h1 id="pageTitle">Overview</h1></div><div class="admin-user"><span class="avatar">A</span><span><b>Administrator</b><small id="adminIdentity">Authorized account</small></span></div></header>
+    <div id="notice" class="notice" hidden></div>
+    <section id="view-overview" class="view">
+      <p class="intro">Welcome to your Balmart operations centre. Manage the marketplace without editing code.</p>
+      <div class="stat-grid">
+        <article class="stat-card"><span>Seller applications</span><strong id="statSellers">—</strong><small>All applications</small></article>
+        <article class="stat-card"><span>Pending review</span><strong id="statPendingSellers">—</strong><small>Seller applications</small></article>
+        <article class="stat-card"><span>Marketplace listings</span><strong id="statListings">—</strong><small>All listing records</small></article>
+        <article class="stat-card"><span>Awaiting moderation</span><strong id="statPendingListings">—</strong><small>Listings to review</small></article>
+      </div>
+      <div class="panel-grid">
+        <section class="panel"><div class="panel-head"><h2>Seller applications to review</h2><button class="text-button" data-go="sellers">View all →</button></div><div id="overviewSellers" class="table-wrap"><p class="muted">Loading applications…</p></div></section>
+        <section class="panel"><div class="panel-head"><h2>Listings awaiting moderation</h2><button class="text-button" data-go="listings">View all →</button></div><div id="overviewListings" class="table-wrap"><p class="muted">Loading listings…</p></div></section>
+      </div>
+    </section>
+    <section id="view-sellers" class="view" hidden><div class="view-intro">Review applications, approve eligible sellers or request corrections.</div><div class="toolbar"><input id="sellerSearch" placeholder="Search seller, business or phone"><select id="sellerFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="corrections_required">Corrections required</option></select></div><div id="sellerTable" class="panel table-wrap">Loading seller applications…</div></section>
+    <section id="view-listings" class="view" hidden><div class="view-intro">Review adverts before they appear in the public marketplace.</div><div class="toolbar"><input id="listingSearch" placeholder="Search listings"><select id="listingFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="active">Active</option><option value="rejected">Rejected</option><option value="archived">Archived</option></select></div><div id="listingTable" class="panel table-wrap">Loading listings…</div></section>
+    <section id="view-verification" class="view" hidden><div class="view-intro">Review submitted identity-verification records. Access to identity files remains restricted.</div><div id="verificationTable" class="panel table-wrap">Loading verification records…</div></section>
+    <section id="view-settings" class="view" hidden><div class="view-intro">Edit basic public website details. Changes are saved to Balmart's settings database.</div><form id="settingsForm" class="panel settings-form"><h2>Marketplace identity</h2><label>Website name<input id="settingSiteName" required></label><label>Homepage tagline<input id="settingTagline" required></label><label>Announcement banner<input id="settingAnnouncement" placeholder="Optional announcement"></label><label>Support phone<input id="settingPhone" type="tel"></label><label class="check"><input id="settingMaintenance" type="checkbox"> Enable maintenance mode</label><button class="primary" type="submit">Save website settings</button><p id="settingsMessage" class="message" role="status"></p></form></section>
+    <section id="view-activity" class="view" hidden><div class="view-intro">A record of actions performed in the Control Centre.</div><div id="activityTable" class="panel table-wrap">Loading activity…</div></section>
+    <footer class="admin-footer">Balmart Control Centre · Private administration</footer>
+  </main>
+</div>
+</body></html>
