@@ -112,8 +112,15 @@
   return {phone};
  }
  function showBalmartProfile(session){
-  document.querySelectorAll('.signin').forEach(link=>{link.textContent=session?'My account':'Sign in / Register';link.href='profile.html';});
-  document.querySelectorAll('.profile-link').forEach(link=>{link.href='profile.html';link.setAttribute('aria-label',session?'My profile':'Sign in to profile');});
+  document.querySelectorAll('.signin').forEach(link=>{
+   link.textContent='Sign in / Register';
+   link.href='profile.html#sign-in';
+   link.hidden=Boolean(session);
+  });
+  document.querySelectorAll('.profile-link').forEach(link=>{
+   link.href='profile.html#account';
+   link.setAttribute('aria-label','Profile');
+  });
   const form=document.getElementById('profileSignInForm');
   const signed=document.getElementById('profileSignedIn');
   const note=document.getElementById('profileMessage');
