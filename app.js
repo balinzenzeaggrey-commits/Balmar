@@ -202,24 +202,27 @@
   });
  }
  let profileAuthClient=null;
+ let profileSyncPromise=null;
  async function syncBalmartProfile(){
-  const client=profileAuthClient||await getBalmartAuthClient();
-  profileAuthClient=client;
-  let {data,error}=await client.auth.getSession();
-  if(error)throw error;
-  // Recover a persisted session if the first read races the browser storage restore.
-  if(!data.session){
-   const refreshed=await client.auth.refreshSession();
-   if(!refreshed.error&&refreshed.data?.session)data=refreshed.data;
-  }
-  showBalmartProfile(data.session||null);
-  return data.session||null;
+  if(profileSyncPromise)return profileSyncPromise;
+  profileSyncPromise=(async()=>{
+   const client=profileAuthClient||await getBalmartAuthClient();
+   profileAuthClient=client;
+   const {data,error}=await client.auth.getSession();
+   if(error)throw error;
+   // getSession reads the persisted session. Do not force refresh when it is absent:
+   // concurrent refresh calls can rotate tokens and invalidate the user's session.
+   showBalmartProfile(data.session||null);
+   return data.session||null;
+  })();
+  try{return await profileSyncPromise;}
+  finally{profileSyncPromise=null;}
  }
  async function initBalmartAuth(){
   try{
    const client=await getBalmartAuthClient();
    profileAuthClient=client;
-   // Subscribe before reading the session so a sign-in event cannot be missed.
+   // One listener per page; Supabase persists the session across Balmart pages.
    client.auth.onAuthStateChange((_event,session)=>showBalmartProfile(session||null));
    await syncBalmartProfile();
   }catch(err){
@@ -228,9 +231,12 @@
    console.error('Balmart authentication initialization failed:',err);
   }
  }
- // Re-check the shared session whenever the profile page is restored from browser history.
- window.addEventListener('pageshow',()=>{if(document.getElementById('profileSignInForm'))syncBalmartProfile().catch(err=>console.error('Balmart profile session refresh failed:',err));});
- window.addEventListener('focus',()=>{if(document.getElementById('profileSignInForm'))syncBalmartProfile().catch(err=>console.error('Balmart profile session refresh failed:',err));});
+ // Only re-read the persisted session on a genuine return to the profile page.
+ window.addEventListener('pageshow',event=>{
+  if(event.persisted&&document.getElementById('profileSignInForm')){
+   syncBalmartProfile().catch(err=>console.error('Balmart profile session check failed:',err));
+  }
+ });
  initBalmartAuth();
 
 })();
