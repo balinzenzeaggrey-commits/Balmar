@@ -86,7 +86,7 @@
  function normalizeIdentity(value){
   const v=value.trim();
   if(v.includes('@'))return {email:v.toLowerCase()};
-  let phone=v.replace(/[\\s()-]/g,'');
+  let phone=v.replace(/[\s()-]/g,'');
   if(phone.startsWith('0'))phone='+256'+phone.slice(1);
   else if(phone.startsWith('256'))phone='+'+phone;
   else if(phone.startsWith('7'))phone='+256'+phone;
