@@ -96,7 +96,7 @@
   try{
    await loadSupabase();
    const client=window.BalmartSupabase||(window.BalmartSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'balmart-customer-auth'}
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
    }));
    window.BalmartAuth=client;
    const showProfile=session=>{
