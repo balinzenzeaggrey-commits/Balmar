@@ -152,3 +152,5 @@
  initBalmartAuth();
 
 })();
+
+// Cloudflare production redeployment trigger: no application behaviour changed.
