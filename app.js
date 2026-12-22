@@ -76,11 +76,29 @@
   if(window.supabase?.createClient)return Promise.resolve(window.supabase);
   if(window.__balmartSupabaseLoading)return window.__balmartSupabaseLoading;
   window.__balmartSupabaseLoading=new Promise((resolve,reject)=>{
-   const script=document.createElement('script');
-   script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js';
-   script.onload=()=>window.supabase?.createClient?resolve(window.supabase):reject(new Error('Supabase sign-in service did not initialize.'));
-   script.onerror=()=>reject(new Error('Could not load the secure sign-in service. Check your internet connection and reload.'));
-   document.head.appendChild(script);
+   const sources=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4',
+    'https://unpkg.com/@supabase/supabase-js@2.57.4'
+   ];
+   let index=0;
+   const loadNext=()=>{
+    const script=document.createElement('script');
+    script.src=sources[index++];
+    script.onload=()=>{
+     if(window.supabase?.createClient)resolve(window.supabase);
+     else if(index<sources.length)loadNext();
+     else reject(new Error('Supabase sign-in service did not initialize.'));
+    };
+    script.onerror=()=>{
+     if(index<sources.length)loadNext();
+     else reject(new Error('Could not load the secure sign-in service from either CDN. Check your internet connection and reload.'));
+    };
+    document.head.appendChild(script);
+   };
+   loadNext();
+  }).catch(error=>{
+   window.__balmartSupabaseLoading=null;
+   throw error;
   });
   return window.__balmartSupabaseLoading;
  }
