@@ -43,20 +43,6 @@
   </section>
 </main>
 <script src="app.js"></script>
-<script>
-document.getElementById('register-form').addEventListener('submit', function(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const password = form.elements.password.value;
-  const confirm = form.elements.confirm_password.value;
-  const message = document.getElementById('login-message');
-  if (password !== confirm) {
-    message.textContent = 'Your passwords do not match. Please check and try again.';
-    form.elements.confirm_password.focus();
-    return;
-  }
-  message.textContent = 'The registration screen is ready. Account creation still needs to be connected to Balmart authentication.';
-});
-</script>
+<script>/* Registration uses the shared Balmart authentication client in app.js. */</script>
 </body>
 </html>
