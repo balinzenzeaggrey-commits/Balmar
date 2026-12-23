@@ -344,3 +344,6 @@ main{max-width:1440px;margin:auto;padding:0 24px 26px}
  .balmart-chat-compose textarea{flex:1 1 100%}
 }
 @media(max-width:480px){.balmart-viewer-row{align-items:flex-start;flex-direction:column}.balmart-viewer-row button{align-self:stretch}.balmart-insight-stats{gap:8px}.balmart-insight-stats>div{padding:13px}}
+
+.balmart-privacy-toggle{display:flex;align-items:flex-start;gap:10px;line-height:1.45;font-size:14px;color:var(--ink);margin:12px 0}
+.balmart-privacy-toggle input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--forest);margin-top:1px}
