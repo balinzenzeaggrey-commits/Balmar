@@ -181,13 +181,16 @@
     data.forEach((item) => {
       const row = document.createElement("article");
       row.className = "seller-listing-row";
-      const title = document.createElement("strong");
-      title.textContent = item.title;
+      const titleLink = document.createElement("a");
+      titleLink.href = "manage-listing.html?id=" + encodeURIComponent(item.id);
+      titleLink.className = "seller-listing-open";
+      titleLink.textContent = item.title;
+      titleLink.setAttribute("aria-label", "Open and manage " + item.title);
       const price = document.createElement("span");
       price.textContent = item.price == null ? "Quote on request" : "UGX " + Number(item.price).toLocaleString("en-UG");
       const status = document.createElement("small");
       status.textContent = String(item.status || "pending").replaceAll("_", " ");
-      row.append(title, price, status);
+      row.append(titleLink, price, status);
 
       if (item.status === "active" || item.status === "closed") {
         const action = document.createElement("button");
