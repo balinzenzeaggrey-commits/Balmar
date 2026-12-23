@@ -198,11 +198,12 @@ async function messagesPage(client){
   const thread=$('balmartChatThread');if(!thread)return;
   const {data,error}=await client.from('marketplace_messages').select('id,sender_id,body,image_path,created_at,read_at').eq('conversation_id',selected).order('created_at',{ascending:true});
   if(error){thread.textContent='Unable to load messages: '+error.message;return}
-  const signature=(data||[]).map(m=>m.id+':'+(m.read_at||'')).join('|');
+  const signature=(data||[]).map(m=>m.id).join('|');
   if(renderedMessageKey===signature)return;
-  renderedMessageKey=signature;
   const unread=(data||[]).filter(m=>m.sender_id!==user.id&&!m.read_at).map(m=>m.id);
-  if(unread.length)await client.from('marketplace_messages').update({read_at:new Date().toISOString()}).in('id',unread);
+  let readFailed=false;
+  if(unread.length){const {error:readError}=await client.from('marketplace_messages').update({read_at:new Date().toISOString()}).in('id',unread);readFailed=Boolean(readError)}
+  renderedMessageKey=readFailed?null:signature;
   const ids=[...new Set((data||[]).map(m=>m.sender_id))];
   const {data:profiles}=ids.length?await client.from('marketplace_profiles').select('user_id,display_name,avatar_url').in('user_id',ids):{data:[]};
   const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
