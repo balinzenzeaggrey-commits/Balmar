@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#003b20"><title>Manage listing | Balmart</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">B</span><span><span class="brand-name">Balmart</span><span class="brand-tag">Discover, Buy, Save More.</span></span></a><nav class="main-nav" id="mainNav"><a href="index.html">Home</a><a href="categories.html">Explore</a><a href="sell.html">Sell</a><a href="help.html">Help</a></nav><div class="header-actions"><a class="profile-link" href="profile.html">♙</a><a class="signin" href="profile.html">My account</a><button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button></div></header>
+<main class="page-wrap listing-manager">
+ <a class="profile-text-button" href="profile.html#listings">← Back to My Listings</a>
+ <section class="listing-manager-head"><div><p class="profile-eyebrow">SELLER CENTRE</p><h1 id="managerTitle">Manage your listing</h1><p id="managerStatus" class="seller-status" role="status" aria-live="polite">Loading your listing…</p></div><a id="publicListingLink" class="profile-secondary-button" href="#" hidden>View public listing</a></section>
+ <div id="managerMessage" class="seller-status" role="status" aria-live="polite"></div>
+ <section class="seller-panel"><div class="profile-panel-heading"><div><h2>Listing photos</h2><p>Review your current photos, remove ones you no longer need, or add replacements. Up to 5 photos.</p></div></div>
+ <div id="listingPhotoGrid" class="listing-photo-grid"></div>
+ <label class="dialog-field listing-add-photos">Add photos<input id="newListingPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>JPG, PNG or WebP. Maximum 6 MB per photo.</small></label>
+ </section>
+ <form id="manageListingForm" class="seller-panel seller-form">
+  <h2>Listing details</h2>
+  <label class="dialog-field">Title<input name="title" required minlength="3" maxlength="120"></label>
+  <label class="dialog-field">Category<select name="category" required><option value="vehicles">Vehicles</option><option value="electronics">Electronics</option><option value="fashion">Fashion</option><option value="property">Property</option><option value="agriculture">Agriculture</option><option value="home-living">Home &amp; Living</option><option value="beauty">Beauty</option><option value="services">Services</option><option value="food">Food</option><option value="equipment">Equipment</option></select></label>
+  <label class="dialog-field">Price in UGX<input name="price" type="number" min="0" step="1" inputmode="numeric" placeholder="Leave blank for quote on request"></label>
+  <label class="dialog-field">Location<input name="location" required maxlength="160"></label>
+  <label class="dialog-field">Contact phone<input name="contact_phone" type="tel" required></label>
+  <label class="dialog-field">Description<textarea name="description" rows="6" required minlength="10" maxlength="5000"></textarea></label>
+  <button class="cta-button" type="submit">Save listing changes</button>
+ </form>
+ <section class="seller-panel listing-manager-actions"><h2>Listing visibility</h2><p>Closing hides this listing from buyers. It does not delete the advert or its photos. You can reopen it later.</p><button id="toggleListingStatus" class="profile-secondary-button" type="button" hidden>Close listing</button></section>
+</main>
+<footer class="site-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark">B</span><span class="brand-name">Balmart</span></a><nav class="footer-links"><a href="help.html">Help</a><a href="about.html">About</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav><span class="footer-tagline">Discover, Buy, Save More.</span></footer>
+<nav class="mobile-nav" aria-label="Mobile navigation"><a href="index.html"><span class="nav-icon">⌂</span>Home</a><a href="saved.html"><span class="nav-icon">♡</span>Saved</a><a href="sell.html"><span class="sell-nav">+</span>Sell</a><a href="messages.html"><span class="nav-icon">▢</span>Messages</a><a href="profile.html"><span class="nav-icon">♙</span>Profile</a></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script><script>window.BalmartSupabase=window.supabase.createClient('https://znliszileyaoydkpvxav.supabase.co','sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});</script><script src="app.js?v=listing-manager" defer></script><script src="manage-listing.js?v=listing-manager-1" defer></script>
+</body></html>
