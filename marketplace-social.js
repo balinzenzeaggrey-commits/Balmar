@@ -23,14 +23,15 @@ function imageViewer(src){
  document.body.append(layer);const key=e=>{if(e.key==='Escape'){layer.remove();document.removeEventListener('keydown',key)}};document.addEventListener('keydown',key);
 }
 async function cataloguePage(client){
- const grids=[$('listingGrid'),$('browse-listings'),$('categoryListings')].filter(Boolean);
+ const grids=[$('listingGrid'),$('browse-listings'),$('categoryListings'),$('savedGrid')].filter(Boolean);
  if(!grids.length)return;
  const {data,error}=await client.from('marketplace_listings').select('id,title,description,category,price,location,image_urls,created_at').eq('status','active').order('created_at',{ascending:false}).limit(200);
  if(error){grids.forEach(g=>g.innerHTML='<p class="empty-state">Unable to load live listings. Please refresh.</p>');throw error}
  const items=data||[];
+ let savedIds=[];try{savedIds=JSON.parse(localStorage.getItem('balmart_saved')||'[]')}catch{}
  const card=p=>{
-  const photo=Array.isArray(p.image_urls)?p.image_urls[0]:'';
-  return '<article class="listing" tabindex="0" role="link" data-product="'+esc(p.id)+'"><div class="listing-photo"><img src="'+esc(photo||'')+'" alt="'+esc(p.title)+'" loading="lazy"><button class="fav" type="button" aria-label="Save '+esc(p.title)+'" data-save="'+esc(p.id)+'">♡</button></div><div class="listing-info"><div class="listing-title">'+esc(p.title)+'</div><div class="price">'+money(p.price)+'</div><div class="place">📍 '+esc(p.location)+'</div></div></article>';
+  const photo=Array.isArray(p.image_urls)?p.image_urls[0]:'';const saved=savedIds.includes(p.id);
+  return '<article class="listing" tabindex="0" role="link" data-product="'+esc(p.id)+'"><div class="listing-photo"><img src="'+esc(photo||'')+'" alt="'+esc(p.title)+'" loading="lazy"><button class="fav'+(saved?' saved':'')+'" type="button" aria-label="Save '+esc(p.title)+'" data-save="'+esc(p.id)+'">'+(saved?'♥':'♡')+'</button></div><div class="listing-info"><div class="listing-title">'+esc(p.title)+'</div><div class="price">'+money(p.price)+'</div><div class="place">📍 '+esc(p.location)+'</div></div></article>';
  };
  const show=(grid,rows)=>{grid.innerHTML=rows.length?rows.map(card).join(''):'<p class="empty-state" style="display:block">No live listings here yet. Check back soon as sellers add products.</p>'};
  const params=new URLSearchParams(location.search);
@@ -65,6 +66,20 @@ async function cataloguePage(client){
    if($('resultCount'))$('resultCount').textContent=rows.length+' listings';
   };
   ['filterCategory','minPrice','maxPrice','sortOrder'].map($).filter(Boolean).forEach(el=>el.addEventListener('change',apply));apply();
+ }
+
+ const savedGrid=$('savedGrid');
+ if(savedGrid){
+  let ids=[];try{ids=JSON.parse(localStorage.getItem('balmart_saved')||'[]')}catch{}
+  const rows=items.filter(p=>ids.includes(p.id));show(savedGrid,rows);
+  const empty=$('savedEmpty');if(empty)empty.hidden=rows.length>0;
+  document.addEventListener('click',e=>{
+   const save=e.target.closest('[data-save]');if(!save||!save.closest('#savedGrid'))return;
+   window.setTimeout(()=>{
+    let current=[];try{current=JSON.parse(localStorage.getItem('balmart_saved')||'[]')}catch{}
+    if(!current.includes(save.dataset.save)){save.closest('[data-product]')?.remove();if(!savedGrid.querySelector('[data-product]')&&empty)empty.hidden=false}
+   },0);
+  });
  }
 }
 async function productPage(client){
