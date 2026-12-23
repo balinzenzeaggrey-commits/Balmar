@@ -205,7 +205,7 @@
     if(error)throw error;
     if(data.session)location.href='profile.html';
     else message.textContent='Account created. Check your email or phone for the verification link or code, then sign in.';
-   }catch(err){message.textContent=err.message||'Account creation failed. Please try again.';}
+   }catch(err){const detail=String(err?.message||'');message.textContent=/status code returned from hook:\s*502/i.test(detail)?'SMS verification could not be sent because SMSUG blocked the current Balmart OTP message. Your account was not created. Please try again after SMSUG enables an approved OTP template.':(detail||'Account creation failed. Please try again.');}
    finally{if(button){button.disabled=false;button.textContent=original;}}
   });
  }
