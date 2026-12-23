@@ -57,3 +57,32 @@ jobs:
           test -s admin.js
           test -s admin-extra.js
           test -s admin-operations.js
+      - name: Verify marketplace repair safeguards
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const app = fs.readFileSync('app.js', 'utf8');
+          const seller = fs.readFileSync('seller.js', 'utf8');
+          const admin = fs.readFileSync('admin.js', 'utf8');
+          const category = fs.readFileSync('category.html', 'utf8');
+          const login = fs.readFileSync('login.html', 'utf8');
+          const profile = fs.readFileSync('profile.html', 'utf8');
+          const dashboard = fs.readFileSync('dashboard.html', 'utf8');
+          assert.match(app, /const products=\[\]/, 'Storefront must not seed fake product adverts.');
+          assert.doesNotMatch(app, /phone-128|sofa-modern|house-residential|bicycle-mountain/, 'Old sample adverts must not appear as inventory.');
+          assert.match(app, /from\('marketplace_categories'\)/, 'Public categories must load from the managed database table.');
+          assert.match(app, /\+2567\\d\{8\}/, 'Signup must validate Ugandan mobile numbers in E.164 format.');
+          assert.match(seller, /from\("seller_applications"\)\s*\.update\(editableData\)/, 'Seller application corrections must update the existing application.');
+          assert.match(seller, /balmart-product-images"\)\s*\.remove\(uploadedPaths\)/, 'Failed listing submissions must clean up uploaded photos.');
+          assert.match(seller, /verification_documents/, 'Seller publishing must check identity verification state.');
+          assert.match(admin, /role==='support'/, 'Support staff must load the support workspace without admin-only tables.');
+          assert.match(admin, /role==='moderator'/, 'Moderators must not be required to read identity documents.');
+          assert.match(admin, /cache\.documents\.find/, 'Seller approval must be gated by the latest approved identity document.');
+          assert.match(category, /id="resultsSearch"/, 'Search results must include a search field.');
+          assert.match(category, /id="clearFilters"/, 'Search results must include a clear filters action.');
+          assert.match(login, /name="password" type="password"/, 'Signup password must remain masked.');
+          assert.match(profile, /name="password" required type="password"/, 'Sign-in password must remain masked.');
+          assert.match(dashboard, /location\.replace\('sell\.html'\)/, 'Old dashboard links must lead to the live seller workspace.');
+          console.log('Balmart release safeguards passed.');
+          NODE
