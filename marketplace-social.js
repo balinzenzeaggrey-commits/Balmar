@@ -22,6 +22,51 @@ function imageViewer(src){
  layer.querySelector('img').src=src;layer.addEventListener('click',e=>{if(e.target===layer||e.target.tagName==='BUTTON')layer.remove()});
  document.body.append(layer);const key=e=>{if(e.key==='Escape'){layer.remove();document.removeEventListener('keydown',key)}};document.addEventListener('keydown',key);
 }
+async function cataloguePage(client){
+ const grids=[$('listingGrid'),$('browse-listings'),$('categoryListings')].filter(Boolean);
+ if(!grids.length)return;
+ const {data,error}=await client.from('marketplace_listings').select('id,title,description,category,price,location,image_urls,created_at').eq('status','active').order('created_at',{ascending:false}).limit(200);
+ if(error){grids.forEach(g=>g.innerHTML='<p class="empty-state">Unable to load live listings. Please refresh.</p>');throw error}
+ const items=data||[];
+ const card=p=>{
+  const photo=Array.isArray(p.image_urls)?p.image_urls[0]:'';
+  return '<article class="listing" tabindex="0" role="link" data-product="'+esc(p.id)+'"><div class="listing-photo"><img src="'+esc(photo||'')+'" alt="'+esc(p.title)+'" loading="lazy"><button class="fav" type="button" aria-label="Save '+esc(p.title)+'" data-save="'+esc(p.id)+'">♡</button></div><div class="listing-info"><div class="listing-title">'+esc(p.title)+'</div><div class="price">'+money(p.price)+'</div><div class="place">📍 '+esc(p.location)+'</div></div></article>';
+ };
+ const show=(grid,rows)=>{grid.innerHTML=rows.length?rows.map(card).join(''):'<p class="empty-state" style="display:block">No live listings here yet. Check back soon as sellers add products.</p>'};
+ const params=new URLSearchParams(location.search);
+ const page=location.pathname.split('/').pop()||'index.html';
+ const pageCategory=page==='vehicles.html'?'vehicles':page==='services.html'?'services':page==='property.html'?'property':'';
+ const listingGrid=$('listingGrid');
+ if(listingGrid){
+  const cat=params.get('category')||'',q=(params.get('q')||'').toLowerCase();
+  show(listingGrid,items.filter(p=>(!cat||p.category===cat)&&(!q||(p.title+' '+p.description+' '+p.category).toLowerCase().includes(q))));
+  const form=$('searchForm'),input=$('searchInput');
+  if(form&&!form.dataset.liveBound){form.dataset.liveBound='1';form.addEventListener('submit',e=>{e.preventDefault();location.href='category.html?q='+encodeURIComponent(input?.value.trim()||'')})}
+ }
+ const browse=$('browse-listings');
+ if(browse){
+  const search=$('search-input'),category=$('category-filter'),district=$('location-filter');
+  const apply=()=>{const q=(search?.value||params.get('q')||'').trim().toLowerCase();const cat=pageCategory||(category?.value||params.get('category')||'').toLowerCase();const place=(district?.value||'').trim().toLowerCase();show(browse,items.filter(p=>(!cat||p.category===cat)&&(!q||(p.title+' '+p.description+' '+p.category).toLowerCase().includes(q))&&(!place||String(p.location||'').toLowerCase().includes(place))))};
+  const form=$('filter-form');if(form&&!form.dataset.liveBound){form.dataset.liveBound='1';form.addEventListener('submit',e=>{e.preventDefault();apply()})}
+  [search,category,district].filter(Boolean).forEach(el=>el.addEventListener('change',apply));apply();
+ }
+ const categoryGrid=$('categoryListings');
+ if(categoryGrid){
+  const cat=params.get('category')||'';
+  const apply=()=>{
+   let rows=items.filter(p=>!cat||p.category===cat);
+   const filter=$('filterCategory'),min=$('minPrice'),max=$('maxPrice'),sort=$('sortOrder');
+   if(filter&&filter.value)rows=rows.filter(p=>p.category===filter.value);
+   if(min&&min.value!=='')rows=rows.filter(p=>p.price!=null&&Number(p.price)>=Number(min.value));
+   if(max&&max.value!=='')rows=rows.filter(p=>p.price!=null&&Number(p.price)<=Number(max.value));
+   if(sort?.value==='low')rows.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
+   if(sort?.value==='high')rows.sort((a,b)=>(b.price??-1)-(a.price??-1));
+   show(categoryGrid,rows);
+   if($('resultCount'))$('resultCount').textContent=rows.length+' listings';
+  };
+  ['filterCategory','minPrice','maxPrice','sortOrder'].map($).filter(Boolean).forEach(el=>el.addEventListener('change',apply));apply();
+ }
+}
 async function productPage(client){
  const root=$('productDetail');if(!root)return;
  const id=new URLSearchParams(location.search).get('id');if(!uuid.test(id||''))return;
@@ -79,7 +124,7 @@ async function messagesPage(client){
   inbox.forEach(c=>{
    const b=document.createElement('button');b.type='button';b.className='balmart-chat-list-item'+(c.id===selected?' active':'');
    const avatar=c.other_avatar_url?'<img src="'+esc(c.other_avatar_url)+'" alt="">':esc((c.other_display_name||'B').charAt(0).toUpperCase());
-   b.innerHTML='<span class="balmart-chat-avatar">'+avatar+'</span><span class="balmart-chat-list-copy"><strong>'+esc(c.other_display_name)+'</strong><small>'+esc(c.listing_title||'Balmart listing')+'</small><span>'+esc(c.last_message||'Start a conversation')+'</span></span>'+(Number(c.unread_count)>0?'<b class="balmart-unread">'+Number(c.unread_count)+'</b>':'');
+   b.dataset.id=c.id;b.innerHTML='<span class="balmart-chat-avatar">'+avatar+'</span><span class="balmart-chat-list-copy"><strong>'+esc(c.other_display_name)+'</strong><small>'+esc(c.listing_title||'Balmart listing')+'</small><span>'+esc(c.last_message||'Start a conversation')+'</span></span>'+(Number(c.unread_count)>0?'<b class="balmart-unread">'+Number(c.unread_count)+'</b>':'');
    b.addEventListener('click',()=>{selected=c.id;history.replaceState(null,'','messages.html?conversation='+encodeURIComponent(selected));renderListActive();loadConversation()});list.append(b);
   });
  }
@@ -165,7 +210,7 @@ async function listingInsights(client){
 }
 async function start(){
  const client=await getClient();
- await Promise.all([productPage(client),messagesPage(client),listingInsights(client)]);
+ await Promise.all([cataloguePage(client),productPage(client),messagesPage(client),listingInsights(client)]);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(e=>console.error('Balmart marketplace features failed:',e)));
 else start().catch(e=>console.error('Balmart marketplace features failed:',e));
