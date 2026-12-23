@@ -371,3 +371,8 @@ main{max-width:1440px;margin:auto;padding:0 24px 26px}
  .balmart-chat-compose{position:sticky;bottom:68px;background:#fff;z-index:3}
 }
 @media(max-width:560px){.profile-content{padding:17px}.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.profile-stat{padding:13px}.profile-stat strong{font-size:23px}}
+
+
+/* Clearly distinguish built-in sample cards from real seller adverts */
+.listing-photo{position:relative}
+.listing-demo-tag{position:absolute;z-index:2;top:10px;left:10px;border-radius:20px;padding:5px 9px;background:#fff7d9;color:#755400;border:1px solid #ead89c;font-size:10px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
