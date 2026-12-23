@@ -67,7 +67,7 @@
    renderProducts(catGrid,items);
    if($('#resultCount'))$('#resultCount').textContent=items.length+' listings';
   };
-  ['filterCategory','resultsSearch','minPrice','maxPrice','sortOrder'].map($).filter(Boolean).forEach(el=>el.addEventListener(el.tagName==='INPUT'?'input':'change',apply));
+  ['filterCategory','resultsSearch','minPrice','maxPrice','sortOrder'].map(id=>$(id)).filter(Boolean).forEach(el=>el.addEventListener(el.tagName==='INPUT'?'input':'change',apply));
   const clear=$('#clearFilters');
   if(clear)clear.addEventListener('click',()=>{if(categorySelect)categorySelect.value='';if(search)search.value='';$('#minPrice').value='';$('#maxPrice').value='';$('#sortOrder').value='relevance';history.replaceState(null,'',location.pathname);apply();});
   apply();
