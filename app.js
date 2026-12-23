@@ -14,14 +14,15 @@
  // Demo catalogue; real listings will later come from Supabase.
  const products=[
   {id:'phone-128',name:'Smartphone — 128GB',category:'electronics',price:650000,location:'Kampala',image:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85',description:'128GB storage smartphone. Ask the seller about condition, accessories and availability.'},
-  {id:'sofa-modern',name:'Modern Sofa',category:'home',price:850000,location:'Wakiso',image:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=85',description:'Modern living-room sofa. Ask about dimensions, fabric, delivery and condition.'},
+  {id:'sofa-modern',name:'Modern Sofa',category:'home-living',price:850000,location:'Wakiso',image:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=85',description:'Modern living-room sofa. Ask about dimensions, fabric, delivery and condition.'},
   {id:'house-residential',name:'Residential House',category:'property',price:120000000,location:'Mukono',image:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=85',description:'Residential property. Ask for room details, land size, title information and viewing arrangements.'},
   {id:'bicycle-mountain',name:'Mountain Bicycle',category:'vehicles',price:420000,location:'Entebbe',image:'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=700&q=85',description:'Mountain bicycle. Ask about frame size, gears and condition.'},
   {id:'electrical-install',name:'Electrical Installation',category:'services',price:null,location:'Kampala',image:'https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=700&q=85',description:'Electrical installation service. Final price depends on the work required.'},
   {id:'fashion-style',name:'Everyday Fashion',category:'fashion',price:95000,location:'Kampala',image:'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85',description:'Fashion listing. Ask the seller about available sizes, colours and condition.'}
  ];
  const money=n=>n===null?'Quote on request':'UGX '+n.toLocaleString('en-UG');
- function card(p){return `<article class="listing" tabindex="0" role="link" data-product="${p.id}"><div class="listing-photo"><img src="${p.image}" alt="${p.name}"><button class="fav" type="button" aria-label="Save ${p.name}" data-save="${p.id}">♡</button></div><div class="listing-info"><div class="listing-title">${p.name}</div><div class="price">${money(p.price)}</div><div class="place">📍 ${p.location}</div></div></article>`;}
+ const esc=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+ function card(p){const id=esc(p.id),name=esc(p.name),locationText=esc(p.location),image=esc(p.image);return `<article class="listing" tabindex="0" role="link" data-product="${id}"><div class="listing-photo"><img src="${image}" alt="${name}" loading="lazy"><button class="fav" type="button" aria-label="Save ${name}" data-save="${id}">♡</button></div><div class="listing-info"><div class="listing-title">${name}</div><div class="price">${money(p.price)}</div><div class="place">📍 ${locationText}</div></div></article>`;}
  function renderProducts(target,items){if(target)target.innerHTML=items.map(card).join('');}
  const listingGrid=$('#listingGrid');
  if(listingGrid){
@@ -38,7 +39,7 @@
   const params=new URLSearchParams(location.search);
   const pageCategory=current==='vehicles'?'vehicles':current==='services'?'services':current==='property'?'property':'';
   const search=$('#search-input'), category=$('#category-filter'), district=$('#location-filter');
-  const categoryMap={Electronics:'electronics',Home:'home',Fashion:'fashion',Vehicles:'vehicles',Property:'property',Services:'services',Agriculture:'agriculture',Equipment:'equipment'};
+  const categoryMap={Electronics:'electronics',Home:'home-living','Home & Living':'home-living',Fashion:'fashion',Vehicles:'vehicles',Property:'property',Services:'services',Agriculture:'agriculture',Beauty:'beauty',Food:'food',Equipment:'equipment'};
   const applyBrowseFilters=()=>{
    const q=(search?.value||params.get('q')||'').trim().toLowerCase();
    const selected=pageCategory||(categoryMap[category?.value]||category?.value?.toLowerCase()||params.get('category')||'');
@@ -54,8 +55,8 @@
   else applyBrowseFilters();
  }
  const categoryGrid=$('#categoryGrid');
- if(categoryGrid){const categories=[['Electronics','electronics','https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80'],['Home & Living','home','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80'],['Property','property','https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80'],['Vehicles','vehicles','https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=600&q=80'],['Fashion','fashion','https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80'],['Services','services','https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=600&q=80']];categoryGrid.innerHTML=categories.map(c=>`<a class="category" href="category.html?category=${c[1]}"><img src="${c[2]}" alt="${c[0]}"><strong>${c[0]}</strong></a>`).join('');}
- const catGrid=$('#categoryListings');if(catGrid){const c=new URLSearchParams(location.search).get('category')||'';renderProducts(catGrid,products.filter(p=>!c||p.category===c));const names={electronics:'Electronics',home:'Home & Living',property:'Property',vehicles:'Vehicles',fashion:'Fashion',services:'Services'};const h=$('#categoryTitle');if(h)h.textContent=names[c]||'All listings';}
+ if(categoryGrid){const categories=[['Vehicles','vehicles','https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=600&q=80'],['Electronics','electronics','https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80'],['Fashion','fashion','https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80'],['Property','property','https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80'],['Agriculture','agriculture','https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80'],['Home & Living','home-living','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80'],['Beauty','beauty','https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80'],['Services','services','https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=600&q=80'],['Food','food','https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80'],['Equipment','equipment','https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80']];categoryGrid.innerHTML=categories.map(c=>`<a class="category" href="category.html?category=${c[1]}"><img src="${c[2]}" alt="${c[0]}"><strong>${c[0]}</strong></a>`).join('');}
+ const catGrid=$('#categoryListings');if(catGrid){const c=new URLSearchParams(location.search).get('category')||'';renderProducts(catGrid,products.filter(p=>!c||p.category===c));const names={electronics:'Electronics','home-living':'Home & Living',home:'Home & Living',property:'Property',vehicles:'Vehicles',fashion:'Fashion',services:'Services',agriculture:'Agriculture',beauty:'Beauty',food:'Food',equipment:'Equipment'};const h=$('#categoryTitle');if(h)h.textContent=names[c]||'All listings';}
  // Search filters belong only on the results page.
  const resultFilters=$('#resultFilters');
  if(resultFilters){const params=new URLSearchParams(location.search);const cat=params.get('category')||'';$('#filterCategory').value=cat;const apply=()=>{const min=$('#minPrice').value===''?null:Number($('#minPrice').value),max=$('#maxPrice').value===''?null:Number($('#maxPrice').value),sort=$('#sortOrder').value;let items=products.filter(p=>(!$('#filterCategory').value||p.category===$('#filterCategory').value)&&(min===null||p.price!==null&&p.price>=min)&&(max===null||p.price!==null&&p.price<=max));if(sort==='low')items.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));if(sort==='high')items.sort((a,b)=>(b.price??-1)-(a.price??-1));renderProducts(catGrid,items);$('#resultCount').textContent=items.length+' listings';};['filterCategory','minPrice','maxPrice','sortOrder'].forEach(id=>$('#'+id).addEventListener('change',apply));apply();}
@@ -250,6 +251,66 @@
   }
  });
  initBalmartAuth();
+
+ // Load approved seller listings from Supabase so published products appear in the marketplace.
+ async function loadLiveMarketplaceListings(){
+  const client=await getBalmartAuthClient();
+  const {data,error}=await client.from('marketplace_listings')
+   .select('id,title,description,category,price,location,contact_phone,image_urls,created_at')
+   .eq('status','active').order('created_at',{ascending:false});
+  if(error){console.warn('Balmart live listings could not be loaded:',error.message);return;}
+  if(!Array.isArray(data)||!data.length)return;
+  const live=data.map(item=>({
+   id:item.id,name:item.title,category:item.category,
+   price:item.price===null?null:Number(item.price),location:item.location,
+   image:Array.isArray(item.image_urls)&&item.image_urls[0]?item.image_urls[0]:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85',
+   description:item.description,contact_phone:item.contact_phone,isLive:true
+  }));
+  products.splice(0,products.length,...live);
+
+  const params=new URLSearchParams(location.search);
+  if(listingGrid){
+   const cat=params.get('category')||'',query=params.get('q')||'';
+   renderProducts(listingGrid,products.filter(p=>(!cat||p.category===cat)&&(!query||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.toLowerCase()))));
+  }
+  if(catGrid){
+   const cat=params.get('category')||'';
+   renderProducts(catGrid,products.filter(p=>!cat||p.category===cat));
+   const count=$('#resultCount');if(count)count.textContent=products.filter(p=>!cat||p.category===cat).length+' listings';
+  }
+  if(browseGrid){
+   const pageCategory=current==='vehicles'?'vehicles':current==='services'?'services':current==='property'?'property':'';
+   const categoryMap={Electronics:'electronics',Home:'home-living','Home & Living':'home-living',Fashion:'fashion',Vehicles:'vehicles',Property:'property',Services:'services',Agriculture:'agriculture',Beauty:'beauty',Food:'food',Equipment:'equipment'};
+   const selected=pageCategory||(categoryMap[$('#category-filter')?.value]||$('#category-filter')?.value?.toLowerCase()||params.get('category')||'');
+   const q=($('#search-input')?.value||params.get('q')||'').trim().toLowerCase();
+   const place=($('#location-filter')?.value||'').trim().toLowerCase();
+   const items=products.filter(p=>(!selected||p.category===selected)&&(!q||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(q))&&(!place||p.location.toLowerCase().includes(place)));
+   renderProducts(browseGrid,items);
+   if(!items.length)browseGrid.innerHTML='<p class="empty-state" style="display:block">No approved listings match these filters yet.</p>';
+  }
+  if(resultFilters)$('#filterCategory').dispatchEvent(new Event('change'));
+  if(savedGrid){
+   const ids=readSaved();renderProducts(savedGrid,products.filter(p=>ids.includes(p.id)));
+   if(!ids.length)$('#savedEmpty').hidden=false;
+  }
+  if(detail){
+   const id=params.get('id'),p=products.find(item=>item.id===id);
+   if(p){
+    const safeName=esc(p.name),safeLocation=esc(p.location),safeDescription=esc(p.description);
+    detail.innerHTML='<div class="product-detail"><img src="'+esc(p.image)+'" alt="'+safeName+'"><div><h1>'+safeName+'</h1><p class="price">'+money(p.price)+'</p><p class="place">📍 '+safeLocation+'</p><p>'+safeDescription+'</p><button class="cta-button" id="contactSeller">Contact seller</button></div></div>';
+    $('#contactSeller').addEventListener('click',()=>{
+     if(p.contact_phone){
+      const phone=String(p.contact_phone).replace(/[^+0-9]/g,'');
+      let whatsapp=phone.replace(/^\+/,'');
+      if(whatsapp.startsWith('0'))whatsapp='256'+whatsapp.slice(1);
+      else if(!whatsapp.startsWith('256'))whatsapp='256'+whatsapp;
+      openDialog('Contact seller','<p class="page-intro">Contact the seller directly about this listing.</p><p><a class="dialog-action" href="tel:'+esc(phone)+'">Call seller</a></p><p><a class="dialog-action" target="_blank" rel="noopener" href="https://wa.me/'+esc(whatsapp)+'">WhatsApp seller</a></p>');
+     }else openDialog('Contact seller','<p class="page-intro">Seller contact details are not available for this listing yet.</p>');
+    });
+   }
+  }
+ }
+ loadLiveMarketplaceListings().catch(error=>console.warn('Balmart marketplace refresh failed:',error));
 
 })();
 
