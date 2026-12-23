@@ -38,7 +38,7 @@ $('manageListingForm').addEventListener('submit',async e=>{
   const {data,error}=await client.from('marketplace_listings').update(update).eq('id',listing.id).eq('seller_id',user.id).eq('status',listing.status).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('The listing was not updated. Refresh the page and try again.');
   const paths=removed.map(urlPath).filter(Boolean);if(paths.length){const {error:removeError}=await client.storage.from(bucket).remove(paths);if(removeError)say('Listing saved, but one or more removed photo files could not be deleted: '+removeError.message,true);}
   listing={...listing,...update};removed=[];pendingFiles=[];renderPhotos();say('Your listing and photos have been updated successfully.');
- }catch(err){if(uploaded.length)await client.storage.from(bucket).remove(uploaded);photos=originalPhotos;removed=originalRemoved;renderPhotos();say('Could not save your changes: '+(err.message||'Unknown error'),true);}
+ }catch(err){if(uploaded.length)await client.storage.from(bucket).remove(uploaded);photos=[...originalPhotos,...originalRemoved];removed=[];renderPhotos();say('Could not save your changes: '+(err.message||'Unknown error'),true);}
  finally{button.disabled=false;button.textContent='Save listing changes';}
 });
 $('toggleListingStatus').addEventListener('click',async()=>{
