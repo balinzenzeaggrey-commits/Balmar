@@ -131,14 +131,29 @@ async function messagesPage(client){
  function renderListActive(){list.querySelectorAll('.balmart-chat-list-item').forEach(b=>b.classList.toggle('active',b.dataset.id===selected));}
  async function loadConversation(){
   const c=inbox.find(x=>x.id===selected);if(!c){main.innerHTML='<div class="balmart-chat-empty">Choose a conversation to start messaging.</div>';return}
-  main.innerHTML='<header class="balmart-chat-head"><div><h2>'+esc(c.other_display_name)+'</h2><small>About: '+esc(c.listing_title)+'</small></div><span class="balmart-chat-status">'+esc(c.status)+'</span></header><div class="balmart-chat-thread" id="balmartChatThread">Loading messages…</div><form id="balmartChatForm" class="balmart-chat-compose"><textarea name="body" rows="2" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea><label class="balmart-chat-attach">＋ Photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><button type="submit" class="cta-button">Send</button></form>';
-  if(c.status==='pending'&&c.viewer_role==='buyer'){
+  main.innerHTML='<header class="balmart-chat-head"><div><h2>'+esc(c.other_display_name)+'</h2><small>About: '+esc(c.listing_title)+'</small></div><div class="balmart-chat-head-actions"><span class="balmart-chat-status">'+esc(c.status)+'</span><button type="button" class="profile-secondary-button" id="balmartBlockUser">'+(c.blocked_by_me?'Unblock user':'Block user')+'</button><button type="button" class="profile-secondary-button" id="balmartReportUser">Report</button></div></header><div class="balmart-chat-thread" id="balmartChatThread">Loading messages…</div><form id="balmartChatForm" class="balmart-chat-compose"><textarea name="body" rows="2" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea><label class="balmart-chat-attach">＋ Photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><button type="submit" class="cta-button">Send</button></form>';
+  $('balmartBlockUser').disabled=Boolean(c.blocked_me);
+  $('balmartBlockUser').addEventListener('click',async()=>{
+   try{
+    if(c.blocked_by_me){const {error}=await client.from('marketplace_user_blocks').delete().eq('blocker_id',user.id).eq('blocked_user_id',c.other_user_id);if(error)throw error}
+    else{if(!confirm('Block this person? They will no longer be able to message you.'))return;const {error}=await client.from('marketplace_user_blocks').insert({blocker_id:user.id,blocked_user_id:c.other_user_id});if(error&&error.code!=='23505')throw error}
+    await refreshInbox();await loadConversation();
+   }catch(err){alert(err.message||'Unable to update your block list.')}
+  });
+  $('balmartReportUser').addEventListener('click',async()=>{
+   const details=prompt('Tell Balmart why you are reporting this person (at least 10 characters).');if(!details)return;
+   if(details.trim().length<10){alert('Please provide at least 10 characters.');return}
+   try{const {error}=await client.from('marketplace_user_reports').insert({reporter_id:user.id,reported_user_id:c.other_user_id,conversation_id:c.id,reason:'safety_concern',details:details.trim()});if(error)throw error;alert('Your report has been sent to Balmart for review.')}
+   catch(err){alert(err.message||'Unable to submit your report.')}
+  });
+  if(c.blocked_by_me||c.blocked_me){const notice=document.createElement('p');notice.className='balmart-block-notice';notice.textContent=c.blocked_by_me?'You blocked this person. Unblock them to resume messaging.':'This person has blocked you. You cannot send messages.';main.insertBefore(notice,main.querySelector('.balmart-chat-compose'));main.querySelector('.balmart-chat-compose').hidden=true}
+  if(c.status==='pending'&&c.viewer_role==='buyer'&&!c.blocked_by_me&&!c.blocked_me){
    const actions=document.createElement('div');actions.className='balmart-message-request';actions.innerHTML='<p>This seller would like to contact you about a listing you viewed. Accept the request to reply.</p><button type="button" class="cta-button" id="acceptRequest">Accept request</button><button type="button" class="profile-secondary-button" id="declineRequest">Decline</button>';
    main.insertBefore(actions,main.querySelector('.balmart-chat-compose'));
    $('acceptRequest').onclick=()=>changeRequest('open');$('declineRequest').onclick=()=>changeRequest('declined');
    main.querySelector('.balmart-chat-compose').hidden=true;
   }
-  if(c.status==='declined'||c.status==='closed')main.querySelector('.balmart-chat-compose').hidden=true;
+  if(c.status==='declined'||c.status==='closed'||c.blocked_by_me||c.blocked_me)main.querySelector('.balmart-chat-compose').hidden=true;
   await loadMessages();
   const form=$('balmartChatForm');
   form.addEventListener('submit',async e=>{
