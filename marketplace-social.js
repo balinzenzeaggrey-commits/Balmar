@@ -208,9 +208,19 @@ async function listingInsights(client){
   });target.append(row);
  });
 }
+async function refreshMessageBadge(client){
+ const links=document.querySelectorAll('[data-nav="messages"],.mobile-nav a[href="messages.html"]');if(!links.length)return;
+ try{
+  const {data:{user}}=await client.auth.getUser();if(!user){links.forEach(a=>a.querySelector('.balmart-nav-unread')?.remove());return}
+  const {data,error}=await client.rpc('get_balmart_chat_inbox');if(error)throw error;
+  const count=(Array.isArray(data)?data:[]).reduce((sum,row)=>sum+Number(row.unread_count||0),0);
+  links.forEach(a=>{let badge=a.querySelector('.balmart-nav-unread');if(count>0){if(!badge){badge=document.createElement('span');badge.className='balmart-nav-unread';a.append(badge)}badge.textContent=count>99?'99+':String(count);a.setAttribute('aria-label','Messages, '+count+' unread')}else{badge?.remove();a.setAttribute('aria-label','Messages')}});
+ }catch(e){console.warn('Balmart message badge could not refresh',e)}
+}
 async function start(){
  const client=await getClient();
- await Promise.all([cataloguePage(client),productPage(client),messagesPage(client),listingInsights(client)]);
+ await Promise.all([cataloguePage(client),productPage(client),messagesPage(client),listingInsights(client),refreshMessageBadge(client)]);
+ window.setInterval(()=>{if(!document.hidden)refreshMessageBadge(client)},15000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(e=>console.error('Balmart marketplace features failed:',e)));
 else start().catch(e=>console.error('Balmart marketplace features failed:',e));
