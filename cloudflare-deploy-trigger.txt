@@ -1,0 +1,4 @@
+Balmart Cloudflare production deployment trigger
+Requested: 2026-12-23
+Production branch: connect-supabase-balmart
+Purpose: trigger a fresh Cloudflare production build from the currently configured production branch. No application code is changed by this file.
