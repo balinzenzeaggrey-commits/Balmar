@@ -17,7 +17,7 @@ async function start(){
  checkbox.addEventListener('change',async()=>{
   checkbox.disabled=true;say('Saving your privacy choice…',false);
   try{
-   const {error:saveError}=await client.from('viewer_privacy_settings').upsert({user_id:user.id,show_listing_views_to_sellers:checkbox.checked,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   const {error:saveError}=await client.rpc('set_balmart_viewer_privacy',{p_visible:checkbox.checked});
    if(saveError)throw saveError;
    say(checkbox.checked?'Sellers can now see your profile when you view their listings.':'Your listing views will remain anonymous to sellers.',false);
   }catch(e){checkbox.checked=!checkbox.checked;say(e.message||'Could not save this setting.',true)}
