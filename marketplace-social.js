@@ -261,7 +261,7 @@ async function refreshMessageBadge(client){
 }
 async function start(){
  const client=await getClient();
- const tasks=await Promise.allSettled([cataloguePage(client),productPage(client),messagesPage(client),listingInsights(client),refreshMessageBadge(client)]);
+ const tasks=await Promise.allSettled([productPage(client),messagesPage(client),listingInsights(client),refreshMessageBadge(client)]);
  tasks.forEach((result,index)=>{if(result.status==='rejected')console.error('Balmart feature '+index+' failed:',result.reason)});
  const app=$('balmartMessagesApp'),list=$('balmartChatList');
  if(app&&list&&list.textContent.includes('Loading conversations')){
