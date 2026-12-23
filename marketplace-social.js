@@ -28,6 +28,9 @@ async function cataloguePage(client){
  const {data,error}=await client.from('marketplace_listings').select('id,title,description,category,price,location,image_urls,created_at').eq('status','active').order('created_at',{ascending:false}).limit(200);
  if(error){grids.forEach(g=>g.innerHTML='<p class="empty-state">Unable to load live listings. Please refresh.</p>');throw error}
  const items=data||[];
+ // Keep the approved demo catalogue visible until the first real seller listing is published.
+ // The base app already renders these cards; do not replace them with an empty state.
+ if(!items.length)return;
  let savedIds=[];try{savedIds=JSON.parse(localStorage.getItem('balmart_saved')||'[]')}catch{}
  const card=p=>{
   const photo=Array.isArray(p.image_urls)?p.image_urls[0]:'';const saved=savedIds.includes(p.id);
