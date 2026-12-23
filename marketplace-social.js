@@ -71,8 +71,10 @@ async function cataloguePage(client){
  const savedGrid=$('savedGrid');
  if(savedGrid){
   let ids=[];try{ids=JSON.parse(localStorage.getItem('balmart_saved')||'[]')}catch{}
-  const rows=items.filter(p=>ids.includes(p.id));show(savedGrid,rows);
-  const empty=$('savedEmpty');if(empty)empty.hidden=rows.length>0;
+  const rows=items.filter(p=>ids.includes(p.id));
+  const empty=$('savedEmpty');
+  if(rows.length){show(savedGrid,rows);if(empty)empty.hidden=true}
+  else{savedGrid.innerHTML='';if(empty){empty.hidden=false;empty.textContent=ids.length?'Your saved listings are not currently available.':'You have not saved any listings yet. Explore Balmart and tap the heart to save an item.'}}
   document.addEventListener('click',e=>{
    const save=e.target.closest('[data-save]');if(!save||!save.closest('#savedGrid'))return;
    window.setTimeout(()=>{
