@@ -261,9 +261,16 @@ async function refreshMessageBadge(client){
 }
 async function start(){
  const client=await getClient();
- await Promise.all([cataloguePage(client),productPage(client),messagesPage(client),listingInsights(client),refreshMessageBadge(client)]);
+ const tasks=await Promise.allSettled([cataloguePage(client),productPage(client),messagesPage(client),listingInsights(client),refreshMessageBadge(client)]);
+ tasks.forEach((result,index)=>{if(result.status==='rejected')console.error('Balmart feature '+index+' failed:',result.reason)});
+ const app=$('balmartMessagesApp'),list=$('balmartChatList');
+ if(app&&list&&list.textContent.includes('Loading conversations')){
+  app.innerHTML='<div class="balmart-chat-empty"><h2>We could not load your conversations</h2><p>Please check your connection and try again.</p><button type="button" class="cta-button" id="retryBalmartMessages">Try again</button></div>';
+  $('retryBalmartMessages').addEventListener('click',()=>location.reload());
+ }
  window.setInterval(()=>{if(!document.hidden)refreshMessageBadge(client)},15000);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>start().catch(e=>console.error('Balmart marketplace features failed:',e)));
-else start().catch(e=>console.error('Balmart marketplace features failed:',e));
+function boot(){start().catch(error=>{console.error('Balmart marketplace features failed:',error);const app=$('balmartMessagesApp');if(app)app.innerHTML='<div class="balmart-chat-empty"><h2>Messages are temporarily unavailable</h2><p>' + esc(error.message||'Please check your connection and try again.') + '</p><button type="button" class="cta-button" id="retryBalmartMessages">Try again</button></div>';const retry=$('retryBalmartMessages');if(retry)retry.addEventListener('click',()=>location.reload())})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+else boot();
 })();
