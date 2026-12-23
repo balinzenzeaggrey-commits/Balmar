@@ -116,12 +116,17 @@
   return window.__balmartSupabaseLoading;
  }
  function normalizeIdentity(value){
-  const v=value.trim();
-  if(v.includes('@'))return {email:v.toLowerCase()};
-  let phone=v.replace(/[\s()-]/g,'');
+  const v=String(value||'').trim();
+  if(v.includes('@')){
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))throw new Error('Enter a valid email address.');
+   return {email:v.toLowerCase()};
+  }
+  let phone=v.replace(/[^\d+]/g,'');
+  if(phone.startsWith('00'))phone='+'+phone.slice(2);
   if(phone.startsWith('0'))phone='+256'+phone.slice(1);
   else if(phone.startsWith('256'))phone='+'+phone;
   else if(phone.startsWith('7'))phone='+256'+phone;
+  if(!/^\+2567\d{8}$/.test(phone))throw new Error('Enter a valid Ugandan mobile number, for example 07XXXXXXXX or +2567XXXXXXXX.');
   return {phone};
  }
  function showBalmartProfile(session){
