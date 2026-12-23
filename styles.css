@@ -270,3 +270,77 @@ main{max-width:1440px;margin:auto;padding:0 24px 26px}
 .profile-listing-open,.seller-listing-open{color:var(--forest);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .seller-listing-open{font-size:15px}
 @media(max-width:600px){.listing-manager-head{align-items:flex-start;flex-direction:column}.listing-manager .seller-panel{padding:16px}.listing-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Balmart marketplace gallery, in-app chat and seller insights */
+.balmart-product-detail{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:34px;align-items:start;padding:28px 0 100px}
+.balmart-gallery-wrap{min-width:0}
+.balmart-gallery{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#f4f8f5}
+.balmart-gallery-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.balmart-gallery-track::-webkit-scrollbar{display:none}
+.balmart-gallery-slide{flex:0 0 100%;width:100%;height:clamp(280px,48vw,570px);padding:0;border:0;background:#f4f8f5;scroll-snap-align:center;cursor:zoom-in}
+.balmart-gallery-slide img{width:100%;height:100%;object-fit:contain;display:block}
+.balmart-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:#ffffffed;color:#123d2a;font-size:30px;line-height:1;box-shadow:0 3px 14px #0002}
+.balmart-gallery-arrow.prev{left:12px}.balmart-gallery-arrow.next{right:12px}
+.balmart-gallery-count{position:absolute;right:13px;bottom:13px;background:#102d20d9;color:white;border-radius:30px;padding:6px 11px;font-size:12px;font-weight:800}
+.balmart-gallery-dots{display:flex;justify-content:center;gap:7px;padding:13px}
+.balmart-gallery-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#b7c8be}
+.balmart-gallery-dots button.active{width:22px;border-radius:10px;background:var(--forest)}
+.balmart-gallery-empty{height:300px;display:grid;place-items:center;color:var(--muted)}
+.balmart-product-info{padding:8px 0}.balmart-product-info h1{font-size:clamp(27px,4vw,38px);line-height:1.15;color:var(--forest);margin:8px 0 14px}
+.balmart-product-price{font-size:28px;font-weight:900;color:var(--forest);margin:12px 0}
+.balmart-product-location{color:var(--muted);margin:10px 0}
+.balmart-product-description{line-height:1.7;white-space:normal;margin:22px 0;color:var(--ink)}
+.balmart-seller-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:13px;margin:22px 0}
+.balmart-seller-card>div:last-child{display:grid;gap:4px}.balmart-seller-card small{color:var(--muted)}
+.balmart-seller-avatar{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;background:#e1f3e8;color:var(--forest);font-weight:900;overflow:hidden}
+.balmart-seller-avatar img{width:100%;height:100%;object-fit:cover}
+.balmart-product-actions{display:flex;gap:10px;flex-wrap:wrap}.balmart-product-actions>*{flex:1;text-align:center;justify-content:center}
+.balmart-contact-note{font-size:12px;color:var(--muted);margin-top:12px}
+.balmart-image-lightbox{position:fixed;z-index:10000;inset:0;background:#07150eeF;display:grid;place-items:center;padding:24px}
+.balmart-image-lightbox img{max-width:94vw;max-height:90vh;object-fit:contain}
+.balmart-image-lightbox button{position:absolute;right:18px;top:14px;border:0;background:white;color:#123d2a;border-radius:50%;width:42px;height:42px;font-size:27px}
+.product-not-found{padding:60px 0 120px}
+.balmart-chat-layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);min-height:580px;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:22px 0 110px;background:#fff}
+.balmart-chat-sidebar{border-right:1px solid var(--line);padding:18px;min-width:0}.balmart-chat-sidebar h2{font-size:19px;color:var(--forest);margin:0 0 15px}
+.balmart-chat-list{display:grid;gap:7px}.balmart-chat-list-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:#fff;padding:11px;border-radius:12px;min-width:0}
+.balmart-chat-list-item.active,.balmart-chat-list-item:hover{background:#f0f8f2;border-color:#d7e8dc}
+.balmart-chat-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f3e8;color:var(--forest);font-weight:900}
+.balmart-chat-avatar img{width:100%;height:100%;object-fit:cover}
+.balmart-chat-list-copy{display:grid;gap:3px;min-width:0;flex:1}.balmart-chat-list-copy strong,.balmart-chat-list-copy small,.balmart-chat-list-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.balmart-chat-list-copy small{color:var(--muted);font-size:11px}.balmart-chat-list-copy span{color:#53635a;font-size:12px}
+.balmart-unread{background:var(--forest);color:white;border-radius:30px;min-width:21px;height:21px;display:grid;place-items:center;font-size:11px}
+.balmart-chat-main{display:flex;flex-direction:column;min-width:0;min-height:580px}
+.balmart-chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}
+.balmart-chat-head h2{font-size:18px;color:var(--forest);margin:0 0 4px}.balmart-chat-head small{color:var(--muted)}
+.balmart-chat-status{font-size:11px;text-transform:capitalize;background:#edf5ef;padding:6px 10px;border-radius:20px}
+.balmart-chat-thread{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px;max-height:520px}
+.balmart-message-bubble{max-width:min(78%,520px);align-self:flex-start;padding:11px 13px;border-radius:14px 14px 14px 4px;background:#f0f5f1;overflow-wrap:anywhere}
+.balmart-message-bubble.mine{align-self:flex-end;background:#e1f3e8;border-radius:14px 14px 4px 14px}
+.balmart-message-bubble small{font-size:10px;color:var(--muted)}.balmart-message-bubble p{margin:5px 0 0;line-height:1.5;white-space:normal}
+.balmart-chat-photo{display:block;max-width:min(100%,300px);max-height:300px;object-fit:contain;border-radius:10px;margin-top:8px}
+.balmart-chat-compose{display:flex;align-items:end;gap:9px;padding:14px;border-top:1px solid var(--line)}
+.balmart-chat-compose textarea{flex:1;min-width:0;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit}
+.balmart-chat-attach{border:1px solid var(--line);border-radius:30px;padding:10px 12px;color:var(--forest);font-weight:800;cursor:pointer;white-space:nowrap}
+.balmart-chat-empty{padding:25px;text-align:center;color:var(--muted);margin:auto}
+.balmart-message-request{margin:14px;padding:13px;border:1px solid #e6d7a8;background:#fffaf0;border-radius:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.balmart-message-request p{flex:1 1 100%;margin:0;color:#614d1c;font-size:13px}
+.balmart-insight-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 24px}
+.balmart-insight-stats>div{display:grid;gap:4px;padding:17px;border:1px solid var(--line);border-radius:13px;background:#f7fbf8}
+.balmart-insight-stats strong{font-size:27px;color:var(--forest)}.balmart-insight-stats span{font-size:12px;color:var(--muted)}
+.balmart-viewer-list{display:grid;gap:10px;margin-top:14px}
+.balmart-viewer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:13px;padding:12px}
+.balmart-viewer-person{display:flex;align-items:center;gap:10px;min-width:0}
+.balmart-viewer-person img,.balmart-viewer-person>span{width:40px;height:40px;flex:0 0 40px;border-radius:50%;object-fit:cover;background:#e1f3e8;display:grid;place-items:center;color:var(--forest);font-weight:900}
+.balmart-viewer-person>div{display:grid;gap:4px;min-width:0}.balmart-viewer-person small{font-size:11px;color:var(--muted)}
+@media(max-width:760px){
+ .balmart-product-detail{grid-template-columns:1fr;gap:14px;padding-top:12px}
+ .balmart-gallery-slide{height:clamp(260px,82vw,470px)}
+ .balmart-chat-layout{grid-template-columns:1fr;min-height:0}
+ .balmart-chat-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:12px}
+ .balmart-chat-list{display:flex;overflow-x:auto;padding-bottom:5px}
+ .balmart-chat-list-item{flex:0 0 235px}
+ .balmart-chat-main{min-height:520px}
+ .balmart-chat-compose{flex-wrap:wrap}
+ .balmart-chat-compose textarea{flex:1 1 100%}
+}
+@media(max-width:480px){.balmart-viewer-row{align-items:flex-start;flex-direction:column}.balmart-viewer-row button{align-self:stretch}.balmart-insight-stats{gap:8px}.balmart-insight-stats>div{padding:13px}}
