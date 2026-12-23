@@ -177,12 +177,55 @@
       target.textContent = "You have not submitted any listings yet.";
       return;
     }
-    target.innerHTML = data.map(() => '<article class="seller-listing-row"><strong></strong><span></span><small></small></article>').join("");
-    Array.from(target.children).forEach((row, index) => {
-      const item = data[index];
-      row.querySelector("strong").textContent = item.title;
-      row.querySelector("span").textContent = item.price == null ? "Quote on request" : "UGX " + Number(item.price).toLocaleString("en-UG");
-      row.querySelector("small").textContent = item.status.replaceAll("_", " ");
+    target.replaceChildren();
+    data.forEach((item) => {
+      const row = document.createElement("article");
+      row.className = "seller-listing-row";
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const price = document.createElement("span");
+      price.textContent = item.price == null ? "Quote on request" : "UGX " + Number(item.price).toLocaleString("en-UG");
+      const status = document.createElement("small");
+      status.textContent = String(item.status || "pending").replaceAll("_", " ");
+      row.append(title, price, status);
+
+      if (item.status === "active" || item.status === "closed") {
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "profile-secondary-button";
+        action.textContent = item.status === "active" ? "Close listing" : "Reopen listing";
+        action.addEventListener("click", async () => {
+          const nextStatus = item.status === "active" ? "closed" : "active";
+          const prompt = nextStatus === "closed"
+            ? "Close this listing? Buyers will no longer be able to find it."
+            : "Reopen this listing? It will be available to buyers again.";
+          if (!window.confirm(prompt)) return;
+          action.disabled = true;
+          action.textContent = nextStatus === "closed" ? "Closing…" : "Reopening…";
+          try {
+            const { data: updated, error: updateError } = await client
+              .from("marketplace_listings")
+              .update({ status: nextStatus })
+              .eq("id", item.id)
+              .eq("seller_id", userId)
+              .eq("status", item.status)
+              .select("id, status")
+              .maybeSingle();
+            if (updateError) throw updateError;
+            if (!updated) throw new Error("This listing could not be changed. Refresh the page and try again.");
+            showMessage($("listingMessage"), nextStatus === "closed"
+              ? "Your listing is now closed. You can reopen it whenever you are ready."
+              : "Your listing has been reopened.");
+            await loadMyListings(userId);
+          } catch (updateError) {
+            showMessage($("listingMessage"), updateError.message || "Unable to update this listing.", true);
+            action.disabled = false;
+            action.textContent = item.status === "active" ? "Close listing" : "Reopen listing";
+          }
+        });
+        row.append(action);
+      }
+      target.append(row);
     });
   }
 
