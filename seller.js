@@ -60,34 +60,81 @@
     if (applicationError) throw applicationError;
 
     const application = applications && applications[0];
-    if (application) {
-      showMessage(statusBox, "Seller application status: " + application.status.replaceAll("_", " ") +
-        (application.admin_notes ? ". Review note: " + application.admin_notes : ""));
-      if (application.status === "approved") {
-        applicationSection.hidden = true;
-        listingSection.hidden = false;
-        listingForm.dataset.applicationId = application.id;
-        const phone = listingForm.elements.namedItem("contact_phone");
-        if (phone) phone.value = application.phone || "";
-        await loadMyListings(user.id);
-        return;
-      }
-      if (application.status === "pending" || application.status === "rejected") {
+    if (!application) {
+      delete applicationForm.dataset.applicationId;
+      delete applicationForm.dataset.applicationStatus;
+      applicationSection.hidden = false;
+      listingSection.hidden = true;
+      showMessage(statusBox, "Complete your seller application and identity verification to get started.");
+      return;
+    }
+
+    const { data: documents, error: documentsError } = await client
+      .from("verification_documents")
+      .select("id, review_status, created_at")
+      .eq("application_id", application.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (documentsError) throw documentsError;
+    const latestDocument = documents && documents[0];
+
+    const fillApplicationForm = () => {
+      applicationForm.dataset.applicationId = application.id;
+      applicationForm.dataset.applicationStatus = application.status;
+      applicationForm.elements.namedItem("seller_type").value = application.seller_type || "Individual";
+      applicationForm.elements.namedItem("full_name").value = application.full_name || "";
+      applicationForm.elements.namedItem("phone").value = application.phone || "";
+      applicationForm.elements.namedItem("location").value = application.location || "";
+      applicationForm.elements.namedItem("business_name").value = application.business_name || "";
+      applicationForm.elements.namedItem("business_category").value = application.business_category || "";
+      applicationForm.elements.namedItem("description").value = application.description || "";
+    };
+
+    if (application.status === "approved") {
+      if (!latestDocument || latestDocument.review_status !== "approved") {
         applicationSection.hidden = true;
         listingSection.hidden = true;
-        if (application.status === "rejected") showMessage(statusBox, "Your seller application was not approved. Please contact Balmart Support before applying again.", true);
+        const text = latestDocument?.review_status === "rejected"
+          ? "Your seller application was approved, but the identity document was not accepted. Please contact Balmart Support so the document can be resubmitted."
+          : "Your seller application is approved. Your identity document is still awaiting administrator verification; listing publishing will unlock after it is approved.";
+        showMessage(statusBox, text, latestDocument?.review_status === "rejected");
         return;
       }
-      if (application.status === "corrections_required") {
-        applicationForm.elements.namedItem("seller_type").value = application.seller_type || "Individual";
-        applicationForm.elements.namedItem("full_name").value = application.full_name || "";
-        applicationForm.elements.namedItem("phone").value = application.phone || "";
-        applicationForm.elements.namedItem("location").value = application.location || "";
-        applicationForm.elements.namedItem("business_name").value = application.business_name || "";
-        applicationForm.elements.namedItem("business_category").value = application.business_category || "";
-        applicationForm.elements.namedItem("description").value = application.description || "";
-      }
+      applicationSection.hidden = true;
+      listingSection.hidden = false;
+      listingForm.dataset.applicationId = application.id;
+      const phone = listingForm.elements.namedItem("contact_phone");
+      if (phone) phone.value = application.phone || "";
+      await loadMyListings(user.id);
+      return;
     }
+
+    if (application.status === "pending" && latestDocument) {
+      applicationSection.hidden = true;
+      listingSection.hidden = true;
+      showMessage(statusBox, latestDocument.review_status === "rejected"
+        ? "Your identity document was not accepted. Balmart will request corrections before you can resubmit."
+        : "Your seller application and identity document are awaiting review. You can return here to check the status.");
+      return;
+    }
+
+    if (application.status === "rejected") {
+      applicationSection.hidden = true;
+      listingSection.hidden = true;
+      showMessage(statusBox, "Your seller application was not approved. Please contact Balmart Support before applying again.", true);
+      return;
+    }
+
+    if (application.status === "corrections_required" || application.status === "pending") {
+      fillApplicationForm();
+      applicationSection.hidden = false;
+      listingSection.hidden = true;
+      showMessage(statusBox, application.status === "corrections_required"
+        ? "Balmart needs a correction. Update your details and attach the requested identity document, then resubmit."
+        : "Your application record was saved but its identity document is missing. Complete the form below to finish your submission.");
+      return;
+    }
+
     applicationSection.hidden = false;
     listingSection.hidden = true;
   }
@@ -131,30 +178,68 @@
       setBusy(applicationForm, true, "Submitting application…");
       showMessage(statusBox, "Saving your seller application…");
       try {
-        const { data: saved, error: saveError } = await client
-          .from("seller_applications").insert(applicationData).select("id").single();
-        if (saveError) throw saveError;
-
-        const path = user.id + "/" + saved.id + "/" + Date.now() + "-" + safeFileName(documentFile.name);
-        const { error: uploadError } = await client.storage.from("balmart-identity-documents")
-          .upload(path, documentFile, { contentType: documentFile.type, upsert: false });
-        if (uploadError) {
-          showMessage(statusBox, "Your application was saved, but the identity document upload failed: " + uploadError.message + ". Please contact Balmart Support with application reference " + saved.id + ".", true);
-          return;
+        const existingApplicationId = applicationForm.dataset.applicationId || "";
+        const existingStatus = applicationForm.dataset.applicationStatus || "";
+        let applicationId = existingApplicationId;
+        if (existingApplicationId) {
+          const { user_id, status, ...editableData } = applicationData;
+          const { data: updated, error: updateError } = await client
+            .from("seller_applications")
+            .update(editableData)
+            .eq("id", existingApplicationId)
+            .eq("user_id", user.id)
+            .eq("status", existingStatus)
+            .select("id")
+            .maybeSingle();
+          if (updateError) throw updateError;
+          if (!updated) throw new Error("Your application could not be updated. Refresh the page and try again.");
+        } else {
+          const { data: saved, error: saveError } = await client
+            .from("seller_applications").insert(applicationData).select("id").single();
+          if (saveError) throw saveError;
+          applicationId = saved.id;
+          applicationForm.dataset.applicationId = applicationId;
+          applicationForm.dataset.applicationStatus = "pending";
         }
 
-        const { error: documentError } = await client.from("verification_documents").insert({
-          application_id: saved.id,
-          user_id: user.id,
-          document_type: String(data.get("document_type") || "national_id"),
-          storage_path: path
-        });
-        if (documentError) {
-          showMessage(statusBox, "Your application and document were uploaded, but the verification record could not be saved: " + documentError.message + ". Please contact Balmart Support with reference " + saved.id + ".", true);
-          return;
+        const path = user.id + "/" + applicationId + "/" + Date.now() + "-" + safeFileName(documentFile.name);
+        let documentRecorded = false;
+        try {
+          const { error: uploadError } = await client.storage.from("balmart-identity-documents")
+            .upload(path, documentFile, { contentType: documentFile.type, upsert: false });
+          if (uploadError) throw uploadError;
+
+          const { error: documentError } = await client.from("verification_documents").insert({
+            application_id: applicationId,
+            user_id: user.id,
+            document_type: String(data.get("document_type") || "national_id"),
+            storage_path: path
+          });
+          if (documentError) throw documentError;
+          documentRecorded = true;
+
+          if (existingStatus === "corrections_required") {
+            const { data: reopened, error: reopenError } = await client
+              .from("seller_applications")
+              .update({ status: "pending", updated_at: new Date().toISOString() })
+              .eq("id", applicationId)
+              .eq("user_id", user.id)
+              .eq("status", "corrections_required")
+              .select("id")
+              .maybeSingle();
+            if (reopenError) throw reopenError;
+            if (!reopened) throw new Error("Your corrected document was saved, but the application status did not update. Please contact Balmart Support with reference " + applicationId + ".");
+          }
+        } catch (uploadOrRecordError) {
+          if (!documentRecorded) await client.storage.from("balmart-identity-documents").remove([path]);
+          throw uploadOrRecordError;
         }
+
+        delete applicationForm.dataset.applicationId;
+        delete applicationForm.dataset.applicationStatus;
+        applicationForm.reset();
         applicationSection.hidden = true;
-        showMessage(statusBox, "Your seller application and identity document have been submitted successfully. Your application is now pending review. You can return here to check its status.");
+        showMessage(statusBox, "Your seller application and identity document have been submitted successfully. Your application is now pending review. You can return here to check the status.");
       } catch (error) {
         showMessage(statusBox, "We could not submit your application: " + (error.message || "Unknown error"), true);
       } finally {
@@ -253,6 +338,8 @@
 
       setBusy(listingForm, true, "Uploading listing…");
       showMessage($("listingMessage"), "Uploading your product photos…");
+      const uploadedPaths = [];
+      let listingSaved = false;
       try {
         const imageUrls = [];
         for (const file of files) {
@@ -261,6 +348,7 @@
           const { error: uploadError } = await client.storage.from("balmart-product-images")
             .upload(path, file, { contentType: file.type, upsert: false });
           if (uploadError) throw uploadError;
+          uploadedPaths.push(path);
           const { data: publicUrl } = client.storage.from("balmart-product-images").getPublicUrl(path);
           imageUrls.push(publicUrl.publicUrl);
         }
@@ -280,10 +368,15 @@
         };
         const { error: insertError } = await client.from("marketplace_listings").insert(listing);
         if (insertError) throw insertError;
+        listingSaved = true;
         listingForm.reset();
         showMessage($("listingMessage"), "Your listing has been submitted for review. It will appear on Balmart after approval.");
         await loadMyListings(user.id);
       } catch (error) {
+        if (!listingSaved && uploadedPaths.length) {
+          const { error: cleanupError } = await client.storage.from("balmart-product-images").remove(uploadedPaths);
+          if (cleanupError) console.warn("Balmart could not clean up unused listing photos:", cleanupError.message);
+        }
         showMessage($("listingMessage"), "We could not submit your listing: " + (error.message || "Unknown error"), true);
       } finally {
         setBusy(listingForm, false);
