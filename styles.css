@@ -355,3 +355,19 @@ main{max-width:1440px;margin:auto;padding:0 24px 26px}
 .balmart-chat-head-actions .profile-secondary-button{font-size:11px;padding:7px 10px}
 .balmart-block-notice{margin:12px 16px;padding:12px;border:1px solid #e7c9c9;border-radius:10px;background:#fff5f5;color:#8b2e2e;font-size:13px}
 @media(max-width:480px){.balmart-chat-head{align-items:flex-start;flex-direction:column}.balmart-chat-head-actions{justify-content:flex-start}}
+
+
+/* Refined account and messaging navigation */
+.profile-message-stat strong{font-size:18px;line-height:1.25;margin:11px 0 7px}
+.balmart-chat-back{display:none}
+@media(max-width:900px){.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .balmart-chat-layout.has-selected-conversation .balmart-chat-sidebar{display:none}
+ .balmart-chat-layout:not(.has-selected-conversation) .balmart-chat-main{display:none}
+ .balmart-chat-back{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+ .balmart-chat-head{align-items:flex-start;flex-direction:column}
+ .balmart-chat-head-actions{justify-content:flex-start;width:100%}
+ .balmart-chat-thread{max-height:none;min-height:320px}
+ .balmart-chat-compose{position:sticky;bottom:68px;background:#fff;z-index:3}
+}
+@media(max-width:560px){.profile-content{padding:17px}.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.profile-stat{padding:13px}.profile-stat strong{font-size:23px}}
