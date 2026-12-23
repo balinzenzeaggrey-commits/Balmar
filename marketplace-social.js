@@ -130,7 +130,7 @@ async function messagesPage(client){
  const app=$('balmartMessagesApp');if(!app)return;
  const {data:{user},error:userError}=await client.auth.getUser();if(userError)throw userError;
  if(!user){app.innerHTML='<div class="balmart-chat-empty"><h2>Sign in to view your messages</h2><p>Your private conversations are available after you sign in.</p><a class="cta-button" href="profile.html#profileSignInForm">Sign in</a></div>';return}
- let inbox=[],selected=new URLSearchParams(location.search).get('conversation')||'',busy=false;
+ let inbox=[],selected=new URLSearchParams(location.search).get('conversation')||'',busy=false,renderedMessageKey=null;
  app.innerHTML='<div class="balmart-chat-layout"><aside class="balmart-chat-sidebar"><h2>Your conversations</h2><div id="balmartChatList" class="balmart-chat-list">Loading conversations…</div></aside><section class="balmart-chat-main" id="balmartChatMain"><div class="balmart-chat-empty">Choose a conversation to start messaging.</div></section></div>';
  const list=$('balmartChatList'),main=$('balmartChatMain');
  async function refreshInbox(){
@@ -149,6 +149,7 @@ async function messagesPage(client){
  async function loadConversation(){
   const c=inbox.find(x=>x.id===selected);if(!c){main.innerHTML='<div class="balmart-chat-empty">Choose a conversation to start messaging.</div>';return}
   main.innerHTML='<header class="balmart-chat-head"><div><h2>'+esc(c.other_display_name)+'</h2><small>About: '+esc(c.listing_title)+'</small></div><div class="balmart-chat-head-actions"><span class="balmart-chat-status">'+esc(c.status)+'</span><button type="button" class="profile-secondary-button" id="balmartBlockUser">'+(c.blocked_by_me?'Unblock user':'Block user')+'</button><button type="button" class="profile-secondary-button" id="balmartReportUser">Report</button></div></header><div class="balmart-chat-thread" id="balmartChatThread">Loading messages…</div><form id="balmartChatForm" class="balmart-chat-compose"><textarea name="body" rows="2" maxlength="4000" placeholder="Write a message…" aria-label="Message"></textarea><label class="balmart-chat-attach">＋ Photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><button type="submit" class="cta-button">Send</button></form>';
+  renderedMessageKey=null;
   $('balmartBlockUser').disabled=Boolean(c.blocked_me);
   $('balmartBlockUser').addEventListener('click',async()=>{
    try{
@@ -197,6 +198,9 @@ async function messagesPage(client){
   const thread=$('balmartChatThread');if(!thread)return;
   const {data,error}=await client.from('marketplace_messages').select('id,sender_id,body,image_path,created_at,read_at').eq('conversation_id',selected).order('created_at',{ascending:true});
   if(error){thread.textContent='Unable to load messages: '+error.message;return}
+  const signature=(data||[]).map(m=>m.id+':'+(m.read_at||'')).join('|');
+  if(renderedMessageKey===signature)return;
+  renderedMessageKey=signature;
   const unread=(data||[]).filter(m=>m.sender_id!==user.id&&!m.read_at).map(m=>m.id);
   if(unread.length)await client.from('marketplace_messages').update({read_at:new Date().toISOString()}).in('id',unread);
   const ids=[...new Set((data||[]).map(m=>m.sender_id))];
