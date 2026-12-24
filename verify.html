@@ -52,9 +52,11 @@
    note.textContent='If you have already created an account, go to sign in. Otherwise return to account creation and try again.';
    return;
   }
+  const deliveryNotice=sessionStorage.getItem('balmart_verification_notice')||'';
+  if(deliveryNotice)note.textContent=deliveryNotice;
   if(pending.phone){
    phoneBox.hidden=false;
-   intro.textContent='We sent a six-digit SMS code to '+pending.phone+'. Enter it below to activate your account.';
+   intro.textContent=(deliveryNotice?'Complete phone verification for ':'We sent a six-digit SMS code to ')+pending.phone+'. '+(deliveryNotice?'Enter the code only after you receive it.':'Enter it below to activate your account.');
    document.getElementById('verify-phone-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.currentTarget;
@@ -63,7 +65,7 @@
     if(!/^[0-9]{6}$/.test(token)){note.textContent='Enter the six-digit code from your SMS.';return;}
     button.disabled=true;button.textContent='Verifying…';note.textContent='Confirming your phone number…';
     try{
-     const {data,error}=await client.auth.verifyOtp({phone:pending.phone,token,type:'signup'});
+     const {data,error}=await client.auth.verifyOtp({phone:pending.phone,token,type:'sms'});
      if(error)throw error;
      sessionStorage.removeItem('balmart_pending_verification');
      if(data.session){note.textContent='Phone verified. Opening your account…';location.replace('profile.html');return;}
@@ -78,6 +80,8 @@
     try{
      const {error}=await client.auth.resend({type:'signup',phone:pending.phone});
      if(error)throw error;
+     sessionStorage.removeItem('balmart_verification_notice');
+     intro.textContent='A new six-digit SMS code has been requested for '+pending.phone+'. Enter it below to activate your account.';
      note.textContent='A new verification code has been requested. Check your SMS messages.';
     }catch(error){note.textContent=error.message||'Could not resend the code. Please try again later.';}
     finally{button.disabled=false;button.textContent='Resend code';}
