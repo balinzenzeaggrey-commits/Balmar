@@ -222,7 +222,7 @@
     pendingClient=client;
     const identity=normalizeIdentity(v.namedItem('identity').value);
     pendingIdentity=identity;
-    const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
+    const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{emailRedirectTo:location.origin+'/verify.html',data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
     if(data.session){location.href='profile.html';return;}
     sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone?identity.phone:identity.email}));
