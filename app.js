@@ -274,6 +274,9 @@
    }catch(err){
     const detail=String(err?.message||'');
     if(pendingIdentity?.phone&&/already registered|already exists|phone not confirmed/i.test(detail)){
+     sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...pendingIdentity,display:pendingIdentity.phone}));
+     location.href='verify.html';
+     return;
      let panel=document.getElementById('balmart-phone-otp-panel');
      if(!panel){
       panel=document.createElement('section');panel.id='balmart-phone-otp-panel';panel.className='panel';panel.style.marginTop='20px';
