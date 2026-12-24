@@ -154,6 +154,7 @@
    if(note)note.textContent='You are signed in. Your account will stay available as you move around Balmart.';
   }else if(note){note.textContent='';}
  }
+ window.BalmartGetAuthClient=()=>getBalmartAuthClient();
  function getBalmartAuthClient(){
   if(!authClientPromise){
    authClientPromise=loadSupabase().then(supabase=>{
@@ -224,6 +225,9 @@
     const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
     if(data.session){location.href='profile.html';return;}
+    sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone?identity.phone:identity.email}));
+    location.href='verify.html';
+    return;
     if(identity.phone){
      location.href='verify.html?phone='+encodeURIComponent(identity.phone);
      return;
