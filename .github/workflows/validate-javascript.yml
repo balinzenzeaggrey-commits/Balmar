@@ -24,3 +24,15 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done < <(find . -type f -name '*.js' -not -path './node_modules/*' | sort)
+      - name: Check verification page has visible usable content
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('verify.html', 'utf8');
+          for (const marker of ['<h1>Verify your Balmart account</h1>', 'id="verify-form"', 'id="verify-phone"', 'id="verify-code"', 'id="verify-submit"', 'id="verify-message"']) {
+            if (!html.includes(marker)) throw new Error(`verify.html is missing ${marker}`);
+          }
+          if (/<form[^>]*id="verify-form"[^>]*hidden/.test(html)) throw new Error('Verification form must be visible before JavaScript runs.');
+          if (!html.includes('type: \'sms\'')) throw new Error('Phone OTP must use the Supabase SMS verification type.');
+          console.log('Verification page content and initial form visibility checks passed.');
+          NODE
