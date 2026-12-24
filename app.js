@@ -239,7 +239,7 @@
     }
     // A temporary SMS hook/provider failure must not strand the user on the
     // registration form. Open verification with an honest delivery warning.
-    if(identity?.phone&&/(?:status code returned from hook: *|hook[^0-9]*|sms[^0-9]*)(?:502|503|504)|failed to send sms|sms.*unavailable/i.test(detail)){
+    if(identity?.phone&&/(?:status code returned from hook: *|hook[^0-9]*|sms[^0-9]*)(?:502|503|504)|failed to send sms|sms.*unavailable|invalid content-type|missing content-type/i.test(detail)){
      sessionStorage.setItem('balmart_verification_notice','We could not send your SMS code just now. Your verification page is ready; use Resend code when the SMS service is available. Do not enter a code until you receive it.');
      location.href='verify.html';
      return;
