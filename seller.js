@@ -275,7 +275,12 @@
       price.textContent = item.price == null ? "Quote on request" : "UGX " + Number(item.price).toLocaleString("en-UG");
       const status = document.createElement("small");
       status.textContent = String(item.status || "pending").replaceAll("_", " ");
-      row.append(titleLink, price, status);
+      const editLink = document.createElement("a");
+      editLink.href = "manage-listing.html?id=" + encodeURIComponent(item.id);
+      editLink.className = "profile-secondary-button";
+      editLink.textContent = "Edit listing";
+      editLink.setAttribute("aria-label", "Edit photos and details for " + item.title);
+      row.append(titleLink, price, status, editLink);
 
       if (item.status === "active" || item.status === "closed") {
         const action = document.createElement("button");
