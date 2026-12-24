@@ -33,7 +33,7 @@
  const note=document.getElementById('verify-message'),intro=document.getElementById('verify-intro');
  try{
   const client=await window.BalmartGetAuthClient();
-  const pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');
+  const {data:sessionData}=await client.auth.getSession();\n  if(sessionData.session){sessionStorage.removeItem('balmart_pending_verification');location.href='profile.html';return;}\n  const pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');
   if(!pending||(!pending.phone&&!pending.email)){note.textContent='No pending verification was found. Please create your account again or sign in.';return;}
   if(pending.phone){
    document.getElementById('phone-verification').hidden=false;
