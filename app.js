@@ -220,6 +220,10 @@
    try{
     const client=await getBalmartAuthClient();
     identity=normalizeIdentity(v.namedItem('identity').value);
+    // Save the pending destination before requesting signup so the verification
+    // screen can recover the flow even if the SMS provider temporarily fails.
+    sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone||identity.email}));
+    sessionStorage.removeItem('balmart_verification_notice');
     const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
     if(data.session){location.href='profile.html';return;}
@@ -228,12 +232,21 @@
     location.href='verify.html';
    }catch(err){
     const detail=String(err?.message||'');
-    if(identity?.phone&&/already registered|already exists|phone not confirmed/i.test(detail)){
-     sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone}));
+    if(identity&&(identity.phone||identity.email)&&/already registered|already exists|phone not confirmed|email not confirmed/i.test(detail)){
+     sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone||identity.email}));
      location.href='verify.html';
      return;
     }
-    message.textContent=/status code returned from hook:\\s*502/i.test(detail)?'SMS verification could not be sent. Please try again after the SMS service is available.':(detail||'Account creation failed. Please try again.');
+    // A temporary SMS hook/provider failure must not strand the user on the
+    // registration form. Open verification with an honest delivery warning.
+    if(identity?.phone&&/(?:status code returned from hook: *|hook[^0-9]*|sms[^0-9]*)(?:502|503|504)|failed to send sms|sms.*unavailable/i.test(detail)){
+     sessionStorage.setItem('balmart_verification_notice','We could not send your SMS code just now. Your verification page is ready; use Resend code when the SMS service is available. Do not enter a code until you receive it.');
+     location.href='verify.html';
+     return;
+    }
+    sessionStorage.removeItem('balmart_pending_verification');
+    sessionStorage.removeItem('balmart_verification_notice');
+    message.textContent=detail||'Account creation failed. Please check your details and try again.';
    }finally{if(button){button.disabled=false;button.textContent=original;}}
   });
  }
