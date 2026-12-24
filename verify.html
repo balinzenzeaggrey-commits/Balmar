@@ -63,14 +63,14 @@
    const manualCode=document.getElementById('manual-verify-code');
    const manualButton=document.getElementById('manual-verify-submit');
    manualButton.addEventListener('click',async()=>{
-    let phone=manualPhone.value.trim().replace(/[^\\d+]/g,'');
+    let phone=manualPhone.value.trim().replace(/[^\d+]/g,'');
     if(phone.startsWith('00'))phone='+'+phone.slice(2);
     if(phone.startsWith('0'))phone='+256'+phone.slice(1);
     else if(phone.startsWith('256'))phone='+'+phone;
     else if(phone.startsWith('7'))phone='+256'+phone;
     const token=manualCode.value.trim();
-    if(!/^\\+2567\\d{8}$/.test(phone)){note.textContent='Enter a valid Ugandan mobile number, for example 07XXXXXXXX.';manualPhone.focus();return;}
-    if(!/^\\d{6}$/.test(token)){note.textContent='Enter the six-digit code from your SMS.';manualCode.focus();return;}
+    if(!/^\+2567\d{8}$/.test(phone)){note.textContent='Enter a valid Ugandan mobile number, for example 07XXXXXXXX.';manualPhone.focus();return;}
+    if(!/^\d{6}$/.test(token)){note.textContent='Enter the six-digit code from your SMS.';manualCode.focus();return;}
     manualButton.disabled=true;manualButton.textContent='Verifying…';
     try{
      const {data,error}=await client.auth.verifyOtp({phone,token,type:'sms'});
