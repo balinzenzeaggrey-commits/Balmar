@@ -220,10 +220,58 @@
     const identity=normalizeIdentity(v.namedItem('identity').value);
     const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
-    if(data.session)location.href='profile.html';
-    else message.textContent='Account created. Check your email or phone for the verification link or code, then sign in.';
-   }catch(err){const detail=String(err?.message||'');message.textContent=/status code returned from hook:\s*502/i.test(detail)?'SMS verification could not be sent because SMSUG blocked the current Balmart OTP message. Your account was not created. Please try again after SMSUG enables an approved OTP template.':(detail||'Account creation failed. Please try again.');}
-   finally{if(button){button.disabled=false;button.textContent=original;}}
+    if(data.session){location.href='profile.html';return;}
+    if(identity.phone){
+     let otpPanel=document.getElementById('balmart-phone-otp-panel');
+     if(!otpPanel){
+      otpPanel=document.createElement('section');
+      otpPanel.id='balmart-phone-otp-panel';
+      otpPanel.className='panel';
+      otpPanel.style.marginTop='20px';
+      otpPanel.innerHTML='<h2>Verify your phone number</h2><p class="intro">We sent a six-digit verification code by SMS. Enter it below to confirm your Balmart account.</p><form id="balmart-phone-otp-form" class="form-grid"><label class="full" for="balmart-phone-otp">Verification code</label><input class="full" id="balmart-phone-otp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="Enter 6-digit code" required><button class="button full" type="submit">Verify phone number</button></form><button type="button" id="balmart-resend-phone-otp" class="button secondary" style="margin-top:12px">Resend code</button><p id="balmart-phone-otp-message" class="muted" role="status" aria-live="polite"></p>';
+      register.insertAdjacentElement('afterend',otpPanel);
+      const otpForm=otpPanel.querySelector('#balmart-phone-otp-form');
+      otpForm.addEventListener('submit',async otpEvent=>{
+       otpEvent.preventDefault();
+       const token=otpForm.elements.namedItem('token').value.trim();
+       const otpButton=otpForm.querySelector('button[type="submit"]');
+       const otpNote=otpPanel.querySelector('#balmart-phone-otp-message');
+       if(!/^[0-9]{6}$/.test(token)){otpNote.textContent='Enter the six-digit code from your SMS.';return;}
+       otpButton.disabled=true;otpButton.textContent='Verifying…';otpNote.textContent='Confirming your phone number…';
+       try{
+        const {data:verified,error:verifyError}=await client.auth.verifyOtp({phone:identity.phone,token,type:'signup'});
+        if(verifyError)throw verifyError;
+        if(verified.session){showBalmartProfile(verified.session);location.href='profile.html';return;}
+        otpNote.textContent='Your phone number is verified. You can now sign in with your phone number and password.';
+        otpForm.hidden=true;
+        otpPanel.querySelector('#balmart-resend-phone-otp').hidden=true;
+       }catch(verifyError){
+        otpNote.textContent=verifyError.message||'That code could not be verified. Check it and try again.';
+       }finally{otpButton.disabled=false;otpButton.textContent='Verify phone number';}
+      });
+      otpPanel.querySelector('#balmart-resend-phone-otp').addEventListener('click',async()=>{
+       const resend=otpPanel.querySelector('#balmart-resend-phone-otp');
+       const otpNote=otpPanel.querySelector('#balmart-phone-otp-message');
+       resend.disabled=true;resend.textContent='Sending…';otpNote.textContent='Requesting another verification code…';
+       try{
+        const {error:resendError}=await client.auth.resend({type:'signup',phone:identity.phone});
+        if(resendError)throw resendError;
+        otpNote.textContent='A new verification code has been requested. Check your SMS messages.';
+       }catch(resendError){otpNote.textContent=resendError.message||'Could not resend the code. Please try again later.';}
+       finally{resend.disabled=false;resend.textContent='Resend code';}
+      });
+     }
+     otpPanel.hidden=false;
+     otpPanel.scrollIntoView({behavior:'smooth',block:'center'});
+     otpPanel.querySelector('#balmart-phone-otp').focus();
+     message.textContent='Your account details were submitted. Enter the SMS verification code below to confirm your phone.';
+    }else{
+     message.textContent='Account created. Check your email for the verification link, then sign in.';
+    }
+   }catch(err){
+    const detail=String(err?.message||'');
+    message.textContent=/status code returned from hook:\\s*502/i.test(detail)?'SMS verification could not be sent. Please try again after the SMS service is available.':(detail||'Account creation failed. Please try again.');
+   }finally{if(button){button.disabled=false;button.textContent=original;}}
   });
  }
  let profileAuthClient=null;
