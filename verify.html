@@ -22,37 +22,81 @@
 </form>
 <button class="button secondary full" type="button" id="resend-phone-code" style="margin-top:12px">Resend code</button>
 </div>
-<div id="email-verification" hidden><p class="intro">We have sent a confirmation link to your email address. Open that email and tap the confirmation link. This page will then complete your sign-in.</p><button class="button secondary full" id="resend-email-link" type="button">Resend confirmation email</button></div>
+<div id="email-verification" hidden>
+<p class="intro">Open the confirmation email sent to this address and tap its verification link. You can request another email below if needed.</p>
+<button class="button secondary full" id="resend-email-link" type="button">Resend confirmation email</button>
+</div>
 <p id="verify-message" class="muted" role="status" aria-live="polite"></p>
 <p class="muted"><a href="login.html">Back to account creation</a> · <a href="profile.html">Go to sign in</a></p>
 </section>
 </main>
-<script src="app.js?v=20261224-7"></script>
+<script src="app.js?v=20261224-8"></script>
 <script>
 (async()=>{
- const note=document.getElementById('verify-message'),intro=document.getElementById('verify-intro');
+ const note=document.getElementById('verify-message');
+ const intro=document.getElementById('verify-intro');
+ const phoneBox=document.getElementById('phone-verification');
+ const emailBox=document.getElementById('email-verification');
  try{
   const client=await window.BalmartGetAuthClient();
-  const {data:sessionData}=await client.auth.getSession();\n  if(sessionData.session){sessionStorage.removeItem('balmart_pending_verification');location.href='profile.html';return;}\n  const pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');
-  if(!pending||(!pending.phone&&!pending.email)){note.textContent='No pending verification was found. Please create your account again or sign in.';return;}
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(sessionData.session){
+   sessionStorage.removeItem('balmart_pending_verification');
+   location.replace('profile.html');
+   return;
+  }
+  const pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');
+  if(!pending||(!pending.phone&&!pending.email)){
+   intro.textContent='No pending verification was found in this browser session.';
+   note.textContent='If you have already created an account, go to sign in. Otherwise return to account creation and try again.';
+   return;
+  }
   if(pending.phone){
-   document.getElementById('phone-verification').hidden=false;
-   intro.textContent='We sent a six-digit code by SMS to '+pending.display+'. Enter it below to activate your account.';
-   document.getElementById('verify-phone-form').addEventListener('submit',async e=>{
-    e.preventDefault();const button=e.currentTarget.querySelector('button[type=submit]'),token=e.currentTarget.elements.token.value.trim();
+   phoneBox.hidden=false;
+   intro.textContent='We sent a six-digit SMS code to '+pending.phone+'. Enter it below to activate your account.';
+   document.getElementById('verify-phone-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget;
+    const button=form.querySelector('button[type="submit"]');
+    const token=form.elements.namedItem('token').value.trim();
     if(!/^[0-9]{6}$/.test(token)){note.textContent='Enter the six-digit code from your SMS.';return;}
     button.disabled=true;button.textContent='Verifying…';note.textContent='Confirming your phone number…';
-    try{const {data,error}=await client.auth.verifyOtp({phone:pending.phone,token,type:'signup'});if(error)throw error;sessionStorage.removeItem('balmart_pending_verification');note.textContent='Your phone is verified. Opening your Balmart account…';if(data.session){location.href='profile.html';}else{note.textContent='Phone verified. Please sign in with your phone number and password.';}}
-    catch(err){note.textContent=err.message||'The code could not be verified. Please check it and try again.';}
+    try{
+     const {data,error}=await client.auth.verifyOtp({phone:pending.phone,token,type:'signup'});
+     if(error)throw error;
+     sessionStorage.removeItem('balmart_pending_verification');
+     if(data.session){note.textContent='Phone verified. Opening your account…';location.replace('profile.html');return;}
+     form.hidden=true;
+     document.getElementById('resend-phone-code').hidden=true;
+     note.textContent='Your phone number is verified. You can now sign in using your phone number and password.';
+    }catch(error){note.textContent=error.message||'The code could not be verified. Check it and try again.';}
     finally{button.disabled=false;button.textContent='Verify phone number';}
    });
-   document.getElementById('resend-phone-code').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';try{const {error}=await client.auth.resend({type:'signup',phone:pending.phone});if(error)throw error;note.textContent='A new code has been requested. Check your SMS messages.';}catch(err){note.textContent=err.message||'Could not resend the code.';}finally{b.disabled=false;b.textContent='Resend code';}});
+   document.getElementById('resend-phone-code').addEventListener('click',async event=>{
+    const button=event.currentTarget;button.disabled=true;button.textContent='Sending…';
+    try{
+     const {error}=await client.auth.resend({type:'signup',phone:pending.phone});
+     if(error)throw error;
+     note.textContent='A new verification code has been requested. Check your SMS messages.';
+    }catch(error){note.textContent=error.message||'Could not resend the code. Please try again later.';}
+    finally{button.disabled=false;button.textContent='Resend code';}
+   });
+   document.getElementById('verify-phone-code').focus();
   }else{
-   document.getElementById('email-verification').hidden=false;
+   emailBox.hidden=false;
    intro.textContent='We sent an account confirmation link to '+pending.email+'.';
-   document.getElementById('resend-email-link').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';try{const {error}=await client.auth.resend({type:'signup',email:pending.email,options:{emailRedirectTo:location.origin+'/profile.html'}});if(error)throw error;note.textContent='A new confirmation email has been requested. Check your inbox.';}catch(err){note.textContent=err.message||'Could not resend the email.';}finally{b.disabled=false;b.textContent='Resend confirmation email';}});
+   document.getElementById('resend-email-link').addEventListener('click',async event=>{
+    const button=event.currentTarget;button.disabled=true;button.textContent='Sending…';
+    try{
+     const {error}=await client.auth.resend({type:'signup',email:pending.email});
+     if(error)throw error;
+     note.textContent='A new confirmation email has been requested. Check your inbox.';
+    }catch(error){note.textContent=error.message||'Could not resend the confirmation email.';}
+    finally{button.disabled=false;button.textContent='Resend confirmation email';}
+   });
   }
- }catch(err){note.textContent=err.message||'Balmart verification could not be loaded. Please reload.';}
+ }catch(error){note.textContent=error.message||'Verification could not be loaded. Please reload this page.';}
 })();
 </script>
 </body>
