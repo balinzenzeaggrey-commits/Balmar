@@ -226,7 +226,7 @@
     sessionStorage.removeItem('balmart_verification_notice');
     const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
-    if(data.session){location.href='profile.html';return;}
+    if(data.session&&identity.email){location.href='profile.html';return;}
     const pending={...identity,display:identity.phone||identity.email};
     sessionStorage.setItem('balmart_pending_verification',JSON.stringify(pending));
     location.href='verify.html';
