@@ -83,7 +83,7 @@
 
  // Shared Balmart customer authentication across all public pages.
  const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co';
- const SUPABASE_KEY='sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy';
+ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpubGlzemlsZXlhb3lka3B2eGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTcxMTQsImV4cCI6MjExMzE5MzExNH0.RWwFfd2qS6Ig0x6aBBmEZJlHjOivaKh-CN3IO3TsxLo';
  let authClientPromise=null;
  function loadSupabase(){
   if(window.supabase?.createClient)return Promise.resolve(window.supabase);
