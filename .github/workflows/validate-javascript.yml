@@ -29,7 +29,7 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('verify.html', 'utf8');
-          for (const marker of ['<h1>Verify your Balmart account</h1>', 'id="verify-form"', 'id="verify-phone"', 'id="verify-code"', 'id="verify-submit"', 'id="verify-message"']) {
+          for (const marker of ['<h1>Enter your verification code</h1>', 'id="verify-form"', 'id="verify-identity"', 'id="verify-code"', 'id="verify-submit"', 'id="resend-code"', 'id="verify-message"', 'href="contact.html"']) {
             if (!html.includes(marker)) throw new Error(`verify.html is missing ${marker}`);
           }
           if (/<form[^>]*id="verify-form"[^>]*hidden/.test(html)) throw new Error('Verification form must be visible before JavaScript runs.');
