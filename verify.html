@@ -52,7 +52,7 @@ button:disabled{opacity:.65;cursor:wait}
 (function(){
  const form=document.getElementById('verify-form'),codeInput=document.getElementById('verify-code');
  const submit=document.getElementById('verify-submit'),resend=document.getElementById('resend-code'),note=document.getElementById('verify-message'),notice=document.getElementById('delivery-notice'),destination=document.getElementById('registered-destination');
- const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co',SUPABASE_KEY='sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy';
+ const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpubGlzemlsZXlhb3lka3B2eGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTcxMTQsImV4cCI6MjExMzE5MzExNH0.RWwFfd2qS6Ig0x6aBBmEZJlHjOivaKh-CN3IO3TsxLo';
  let clientPromise=null,pending=null;
  try{pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');}catch(e){}
  try{const message=sessionStorage.getItem('balmart_verification_notice');if(message){notice.textContent=message;notice.hidden=false;}}catch(e){}
