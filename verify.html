@@ -10,21 +10,21 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{min-height:68px;background:var(--forest);color:#fff;display:flex;align-items:center;padding:0 max(18px,calc((100vw - 1000px)/2))}
-.brand{color:#fff;text-decoration:none;font-size:24px;font-weight:850;letter-spacing:-.7px}
-.brand-mark{color:var(--lime);font-size:32px;margin-right:8px}
+.brand{color:#fff;text-decoration:none;font-size:24px;font-weight:850;letter-spacing:-.7px}.brand-mark{color:var(--lime);font-size:32px;margin-right:8px}
 main{width:min(100% - 28px,620px);margin:42px auto;padding-bottom:40px}
 .panel{background:#fff;border:1px solid #e1ebe2;border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 12px 34px rgba(0,45,23,.08)}
 .eyebrow{display:inline-block;color:#00502b;font-size:12px;font-weight:850;letter-spacing:1.5px;margin-bottom:12px}
-h1{color:var(--forest);font-size:clamp(32px,7vw,48px);line-height:1.06;letter-spacing:-1.5px;margin:0 0 14px}
-.intro{color:var(--muted);line-height:1.6;margin:0 0 24px}
+h1{color:var(--forest);font-size:clamp(32px,7vw,46px);line-height:1.06;letter-spacing:-1.5px;margin:0 0 14px}
+.intro{color:var(--muted);line-height:1.6;margin:0 0 20px}
 label{display:block;color:#203328;font-size:14px;font-weight:750;margin:16px 0 7px}
 input{display:block;width:100%;height:54px;padding:0 15px;border:1px solid #d8e4da;border-radius:11px;background:#fbfdfb;color:var(--ink);font:inherit;font-size:17px;outline:none}
 input:focus{border-color:#00502b;box-shadow:0 0 0 3px #b8f51b55}
-button{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:999px;background:var(--lime);color:#10200e;font:inherit;font-weight:850;padding:13px 22px;cursor:pointer}
+button{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:999px;background:var(--lime);color:#10200e;font:inherit;font-weight:850;padding:13px 22px;cursor:pointer}
+button.secondary{background:#eef5ef;border:1px solid #d8e4da;color:var(--forest)}
 button:disabled{opacity:.65;cursor:wait}
 .note{min-height:24px;margin:18px 0 0;color:#536258;line-height:1.5;overflow-wrap:anywhere}
-.links{margin-top:22px;display:flex;flex-wrap:wrap;gap:18px}
-.links a{color:#00502b;font-weight:750}
+.notice{padding:12px 14px;background:#f4f8ed;border:1px solid #e1ebd6;border-radius:12px;color:#314c34;line-height:1.5;margin:16px 0}
+.links{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 18px}.links a{color:#00502b;font-weight:750}
 .small{font-size:13px;color:#68736b;line-height:1.55;margin-top:18px}
 </style>
 </head>
@@ -33,50 +33,32 @@ button:disabled{opacity:.65;cursor:wait}
 <main>
 <section class="panel">
 <span class="eyebrow">ACCOUNT SECURITY</span>
-<h1>Verify your Balmart account</h1>
-<p class="intro">Enter the Ugandan phone number you used to register and the six-digit code you already received. This page will not send another SMS.</p>
+<h1>Enter your verification code</h1>
+<p class="intro">Your account registration has moved to verification. Enter the six-digit code sent to your registered phone number or email. If the message has not arrived, you can request another code below.</p>
+<div id="delivery-notice" class="notice" hidden></div>
 <form id="verify-form" novalidate>
-<label for="verify-phone">Registered phone number</label>
-<input id="verify-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" required>
+<label for="verify-identity">Registered phone number or email</label>
+<input id="verify-identity" name="identity" type="text" autocomplete="username" placeholder="07XXXXXXXX or your email address" required>
 <label for="verify-code">Six-digit verification code</label>
-<input id="verify-code" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter your SMS code" required>
+<input id="verify-code" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter your code" required>
 <button id="verify-submit" type="submit">Verify my account</button>
 </form>
-<p id="verify-message" class="note" role="status" aria-live="polite">Your verification form is ready. You can enter the code you already have.</p>
-<p class="small">If the code has expired, you may need to request a new one. Do not share your verification code with anyone.</p>
-<div class="links"><a href="profile.html">Go to sign in</a><a href="login.html">Create account</a><a href="index.html">Back to Balmart</a></div>
+<button id="resend-code" class="secondary" type="button">Resend code</button>
+<p id="verify-message" class="note" role="status" aria-live="polite">This page is ready even if the first SMS or email did not arrive. Request a new code or contact support for help.</p>
+<p class="small">For your security, never share your verification code or password with anyone, including someone claiming to be Balmart Support.</p>
+<div class="links"><a href="contact.html">Contact Help Centre</a><a href="profile.html">Go to sign in</a><a href="login.html">Back to create account</a><a href="index.html">Back to Balmart</a></div>
 </section>
 </main>
 <script>
 (function(){
- const form=document.getElementById('verify-form');
- const phoneInput=document.getElementById('verify-phone');
- const codeInput=document.getElementById('verify-code');
- const button=document.getElementById('verify-submit');
- const note=document.getElementById('verify-message');
- try{
-  const pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');
-  if(pending&&pending.phone)phoneInput.value=pending.phone;
- }catch(e){}
- let clientPromise;
- function loadSupabase(){
-  if(window.supabase&&window.supabase.createClient)return Promise.resolve(window.supabase);
-  if(clientPromise)return clientPromise;
-  clientPromise=new Promise((resolve,reject)=>{
-   const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4','https://unpkg.com/@supabase/supabase-js@2.57.4'];
-   let index=0;
-   function next(){
-    if(index>=urls.length){reject(new Error('The secure verification service could not load. Check your internet connection and try again.'));return;}
-    const script=document.createElement('script');
-    script.src=urls[index++];
-    script.onload=()=>window.supabase&&window.supabase.createClient?resolve(window.supabase):next();
-    script.onerror=next;
-    document.head.appendChild(script);
-   }
-   next();
-  });
-  return clientPromise;
- }
+ const form=document.getElementById('verify-form'),identityInput=document.getElementById('verify-identity'),codeInput=document.getElementById('verify-code');
+ const submit=document.getElementById('verify-submit'),resend=document.getElementById('resend-code'),note=document.getElementById('verify-message'),notice=document.getElementById('delivery-notice');
+ const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co',SUPABASE_KEY='sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy';
+ let clientPromise=null;
+ let pending=null;
+ try{pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');}catch(e){}
+ if(pending){identityInput.value=pending.phone||pending.email||'';}
+ try{const message=sessionStorage.getItem('balmart_verification_notice');if(message){notice.textContent=message;notice.hidden=false;}}catch(e){}
  function normalizePhone(value){
   let phone=String(value||'').trim().replace(/[^\d+]/g,'');
   if(phone.startsWith('00'))phone='+'+phone.slice(2);
@@ -86,23 +68,54 @@ button:disabled{opacity:.65;cursor:wait}
   if(!/^\+2567\d{8}$/.test(phone))throw new Error('Enter a valid Ugandan mobile number, for example 07XXXXXXXX.');
   return phone;
  }
- form.addEventListener('submit',async function(event){
-  event.preventDefault();
-  let phone,token;
-  try{phone=normalizePhone(phoneInput.value);token=codeInput.value.trim();if(!/^\d{6}$/.test(token))throw new Error('Enter the six-digit code from your SMS.');}
+ function getIdentity(){
+  const value=identityInput.value.trim();
+  if(value.includes('@')){
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))throw new Error('Enter a valid email address.');
+   return {email:value.toLowerCase(),type:'email'};
+  }
+  return {phone:normalizePhone(value),type:'sms'};
+ }
+ function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?label:(button===resend?'Resend code':'Verify my account');}
+ async function getClient(){
+  if(window.BalmartSupabase)return window.BalmartSupabase;
+  if(clientPromise)return clientPromise;
+  clientPromise=new Promise((resolve,reject)=>{
+   if(window.supabase&&window.supabase.createClient){resolve(window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));return;}
+   const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4','https://unpkg.com/@supabase/supabase-js@2.57.4'];let i=0;
+   function next(){if(i>=sources.length){reject(new Error('The verification service could not load. Check your internet connection and try again.'));return;}
+    const script=document.createElement('script');script.src=sources[i++];script.onload=()=>{if(window.supabase?.createClient)resolve(window.BalmartSupabase||(window.BalmartSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})));else next();};script.onerror=next;document.head.appendChild(script);}
+   next();
+  });
+  return clientPromise;
+ }
+ function savePending(identity){pending=identity;try{sessionStorage.setItem('balmart_pending_verification',JSON.stringify(identity));}catch(e){}}
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();let identity;
+  try{identity=getIdentity();if(!/^\d{6}$/.test(codeInput.value.trim()))throw new Error('Enter the six-digit code you received.');}
   catch(error){note.textContent=error.message;return;}
-  button.disabled=true;button.textContent='Verifying…';note.textContent='Connecting securely to verify your code…';
+  setBusy(submit,true,'Verifying…');note.textContent='Checking your code securely…';
   try{
-   const supabase=await loadSupabase();
-   const client=window.BalmartSupabase||(window.BalmartSupabase=supabase.createClient('https://znliszileyaoydkpvxav.supabase.co','sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
-   const {data,error}=await client.auth.verifyOtp({phone,token,type:'sms'});
-   if(error)throw error;
+   const client=await getClient(),params={token:codeInput.value.trim(),type:identity.type};
+   if(identity.phone)params.phone=identity.phone;else params.email=identity.email;
+   const {data,error}=await client.auth.verifyOtp(params);if(error)throw error;
    try{sessionStorage.removeItem('balmart_pending_verification');sessionStorage.removeItem('balmart_verification_notice');}catch(e){}
-   if(data&&data.session){note.textContent='Your phone is verified. Opening your Balmart account…';location.href='profile.html';return;}
-   note.textContent='Your phone number has been verified. You can now sign in using your phone number and password.';
-   form.hidden=true;
-  }catch(error){note.textContent=error&&error.message?error.message:'Verification failed. Check the number and code, then try again.';}
-  finally{button.disabled=false;button.textContent='Verify my account';}
+   note.textContent='Your account has been verified. Opening Balmart…';
+   location.href='profile.html';
+  }catch(error){note.textContent=error?.message||'Verification failed. Check the code and try again.';}
+  finally{setBusy(submit,false);}
+ });
+ resend.addEventListener('click',async()=>{
+  let identity;try{identity=getIdentity();}catch(error){note.textContent=error.message;return;}
+  savePending(identity);setBusy(resend,true,'Requesting code…');note.textContent='Requesting a new verification code…';
+  try{
+   const client=await getClient();
+   const payload=identity.phone?{type:'sms',phone:identity.phone}:{type:'signup',email:identity.email};
+   const {error}=await client.auth.resend(payload);if(error)throw error;
+   notice.hidden=false;notice.textContent='A new verification request was accepted. Check your SMS or email, including spam or blocked messages.';
+   note.textContent='Resend request completed. Enter the latest six-digit code when it arrives.';
+  }catch(error){note.textContent='We could not resend the code yet: '+(error?.message||'Please try again later.')+' You can contact Balmart Support for assistance.';}
+  finally{setBusy(resend,false);}
  });
 })();
 </script>
