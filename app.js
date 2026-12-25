@@ -218,12 +218,13 @@
    if(button){button.disabled=true;button.textContent='Creating account…';}
    let identity=null;
    try{
-    const client=await getBalmartAuthClient();
+    // Normalize and save the destination BEFORE loading Supabase. If the
+    // authentication CDN is unavailable, we can still open the verification
+    // screen and explain what failed instead of silently stranding the user.
     identity=normalizeIdentity(v.namedItem('identity').value);
-    // Save the pending destination before requesting signup so the verification
-    // screen can recover the flow even if the SMS provider temporarily fails.
     sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone||identity.email}));
     sessionStorage.removeItem('balmart_verification_notice');
+    const client=await getBalmartAuthClient();
     const {data,error}=await client.auth.signUp({...identity,password:v.namedItem('password').value,options:{data:{full_name:v.namedItem('full_name').value.trim(),district:v.namedItem('district').value.trim()}}});
     if(error)throw error;
     if(data.session&&identity.email){location.href='profile.html';return;}
@@ -237,11 +238,13 @@
      location.href='verify.html';
      return;
     }
-    // A temporary SMS hook/provider failure must not strand the user on the
-    // registration form. Open verification with an honest delivery warning.
-    if(identity?.phone&&/(sms|text message|phone|hook|sending|send.*code|rate limit|temporarily|network|fetch|timeout|502|503|504|content-type)/i.test(detail)){
+    // Once the contact has been validated and saved, ALWAYS open the
+    // verification screen on an authentication/provider/network failure.
+    // The notice is explicit: opening the page does not mean an OTP was sent.
+    if(identity&&(identity.phone||identity.email)){
      sessionStorage.setItem('balmart_pending_verification',JSON.stringify({...identity,display:identity.phone||identity.email}));
-     sessionStorage.setItem('balmart_verification_notice','Your account request reached the verification step, but the SMS could not be confirmed as delivered. You can still use this page to request another code. If no code arrives, contact Balmart Support.');
+     sessionStorage.setItem('balmart_verification_notice',
+      'Balmart could not confirm account creation or OTP delivery. You can still try Resend code. Technical detail: '+(detail||'Unknown authentication error'));
      location.href='verify.html';
      return;
     }
