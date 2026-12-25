@@ -34,49 +34,55 @@ button:disabled{opacity:.65;cursor:wait}
 <section class="panel">
 <span class="eyebrow">ACCOUNT SECURITY</span>
 <h1>Enter your verification code</h1>
-<p class="intro">Your account registration has moved to verification. Enter the six-digit code sent to your registered phone number or email. If the message has not arrived, you can request another code below.</p>
+<p class="intro">Enter the six-digit code sent to the phone number or email you used when creating your account.</p>
+<div id="registered-destination" class="notice" aria-live="polite">Loading your registered contact…</div>
 <div id="delivery-notice" class="notice" hidden></div>
 <form id="verify-form" novalidate>
-<label for="verify-identity">Registered phone number or email</label>
-<input id="verify-identity" name="identity" type="text" autocomplete="username" placeholder="07XXXXXXXX or your email address" required>
 <label for="verify-code">Six-digit verification code</label>
 <input id="verify-code" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter your code" required>
 <button id="verify-submit" type="submit">Verify my account</button>
 </form>
 <button id="resend-code" class="secondary" type="button">Resend code</button>
-<p id="verify-message" class="note" role="status" aria-live="polite">This page is ready even if the first SMS or email did not arrive. Request a new code or contact support for help.</p>
+<p id="verify-message" class="note" role="status" aria-live="polite">Enter the code you received. You can request another code if needed.</p>
 <p class="small">For your security, never share your verification code or password with anyone, including someone claiming to be Balmart Support.</p>
 <div class="links"><a href="contact.html">Contact Help Centre</a><a href="profile.html">Go to sign in</a><a href="login.html">Back to create account</a><a href="index.html">Back to Balmart</a></div>
 </section>
 </main>
 <script>
 (function(){
- const form=document.getElementById('verify-form'),identityInput=document.getElementById('verify-identity'),codeInput=document.getElementById('verify-code');
- const submit=document.getElementById('verify-submit'),resend=document.getElementById('resend-code'),note=document.getElementById('verify-message'),notice=document.getElementById('delivery-notice');
+ const form=document.getElementById('verify-form'),codeInput=document.getElementById('verify-code');
+ const submit=document.getElementById('verify-submit'),resend=document.getElementById('resend-code'),note=document.getElementById('verify-message'),notice=document.getElementById('delivery-notice'),destination=document.getElementById('registered-destination');
  const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co',SUPABASE_KEY='sb_publishable_LvtHuAETEhCc22Hcuzbxmw_Hcz6r1fy';
- let clientPromise=null;
- let pending=null;
+ let clientPromise=null,pending=null;
  try{pending=JSON.parse(sessionStorage.getItem('balmart_pending_verification')||'null');}catch(e){}
- if(pending){identityInput.value=pending.phone||pending.email||'';}
  try{const message=sessionStorage.getItem('balmart_verification_notice');if(message){notice.textContent=message;notice.hidden=false;}}catch(e){}
- function normalizePhone(value){
-  let phone=String(value||'').trim().replace(/[^\d+]/g,'');
-  if(phone.startsWith('00'))phone='+'+phone.slice(2);
-  if(phone.startsWith('0'))phone='+256'+phone.slice(1);
-  else if(phone.startsWith('256'))phone='+'+phone;
-  else if(phone.startsWith('7'))phone='+256'+phone;
-  if(!/^\+2567\d{8}$/.test(phone))throw new Error('Enter a valid Ugandan mobile number, for example 07XXXXXXXX.');
-  return phone;
+ function maskPhone(value){
+  const digits=String(value||'').replace(/\D/g,'');
+  let local=digits.startsWith('256')?'0'+digits.slice(3):digits;
+  if(local.length>=10)return local.slice(0,2)+'XX XXX '+local.slice(-4);
+  return 'your registered phone number';
+ }
+ function destinationText(){
+  if(pending?.phone)return 'OTP sent to '+maskPhone(pending.phone);
+  if(pending?.email){
+   const parts=pending.email.split('@'),name=parts[0]||'',masked=name.length<3?name[0]+'•••':name.slice(0,2)+'•••'+name.slice(-1);
+   return 'Verification email sent to '+masked+'@'+parts[1];
+  }
+  return 'We could not retrieve your registered contact. Please return to account creation or contact the Help Centre.';
+ }
+ destination.textContent=destinationText();
+ const hasIdentity=Boolean(pending&&(pending.phone||pending.email));
+ if(!hasIdentity){
+  submit.disabled=true;resend.disabled=true;codeInput.disabled=true;
+  note.textContent='Your registered contact could not be recovered on this device. Please go back to create your account again, or contact the Help Centre for assistance.';
  }
  function getIdentity(){
-  const value=identityInput.value.trim();
-  if(value.includes('@')){
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))throw new Error('Enter a valid email address.');
-   return {email:value.toLowerCase(),type:'email'};
-  }
-  return {phone:normalizePhone(value),type:'sms'};
+  if(!pending)throw new Error('Your registered contact could not be retrieved. Return to account creation or contact the Help Centre.');
+  if(pending.phone)return {phone:pending.phone,type:'sms'};
+  if(pending.email)return {email:pending.email,type:'email'};
+  throw new Error('Your registered contact could not be retrieved. Return to account creation or contact the Help Centre.');
  }
- function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?label:(button===resend?'Resend code':'Verify my account');}
+ function setBusy(button,busy,label){button.disabled=busy||!hasIdentity;button.textContent=busy?label:(button===resend?'Resend code':'Verify my account');}
  async function getClient(){
   if(window.BalmartSupabase)return window.BalmartSupabase;
   if(clientPromise)return clientPromise;
@@ -89,7 +95,6 @@ button:disabled{opacity:.65;cursor:wait}
   });
   return clientPromise;
  }
- function savePending(identity){pending=identity;try{sessionStorage.setItem('balmart_pending_verification',JSON.stringify(identity));}catch(e){}}
  form.addEventListener('submit',async event=>{
   event.preventDefault();let identity;
   try{identity=getIdentity();if(!/^\d{6}$/.test(codeInput.value.trim()))throw new Error('Enter the six-digit code you received.');}
@@ -98,7 +103,7 @@ button:disabled{opacity:.65;cursor:wait}
   try{
    const client=await getClient(),params={token:codeInput.value.trim(),type:identity.type};
    if(identity.phone)params.phone=identity.phone;else params.email=identity.email;
-   const {data,error}=await client.auth.verifyOtp(params);if(error)throw error;
+   const {error}=await client.auth.verifyOtp(params);if(error)throw error;
    try{sessionStorage.removeItem('balmart_pending_verification');sessionStorage.removeItem('balmart_verification_notice');}catch(e){}
    note.textContent='Your account has been verified. Opening Balmart…';
    location.href='profile.html';
@@ -107,17 +112,17 @@ button:disabled{opacity:.65;cursor:wait}
  });
  resend.addEventListener('click',async()=>{
   let identity;try{identity=getIdentity();}catch(error){note.textContent=error.message;return;}
-  savePending(identity);setBusy(resend,true,'Requesting code…');note.textContent='Requesting a new verification code…';
+  setBusy(resend,true,'Requesting code…');note.textContent='Requesting a new verification code…';
   try{
    const client=await getClient();
    const payload=identity.phone?{type:'sms',phone:identity.phone}:{type:'signup',email:identity.email};
    const {error}=await client.auth.resend(payload);if(error)throw error;
    notice.hidden=false;notice.textContent='A new verification request was accepted. Check your SMS or email, including spam or blocked messages.';
    note.textContent='Resend request completed. Enter the latest six-digit code when it arrives.';
-  }catch(error){note.textContent='We could not resend the code yet: '+(error?.message||'Please try again later.')+' You can contact Balmart Support for assistance.';}
+  }catch(error){note.textContent='We could not resend the code yet: '+(error?.message||'Please try again later.')+' You can contact the Help Centre for assistance.';}
   finally{setBusy(resend,false);}
  });
 })();
-</script>
+</script>>
 </body>
 </html>
