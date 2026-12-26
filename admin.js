@@ -1,7 +1,7 @@
 (() => {
 const SUPABASE_URL='https://znliszileyaoydkpvxav.supabase.co';
-const SUPABASE_KEY='sb_publishable_LvtHuAETehCc22Hcuzbxmw_Hcz6r1fy';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpubGlzemlsZXlhb3lka3B2eGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTcxMTQsImV4cCI6MjExMzE5MzExNH0.RWwFfd2qS6Ig0x6aBBmEZJlHjOivaKh-CN3IO3TsxLo';
+const db=window.BalmartAdminDB||(window.BalmartAdminDB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY));
 const $=id=>document.getElementById(id);
 let currentUser=null, cache={sellers:[],listings:[],documents:[],settings:{},activity:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
