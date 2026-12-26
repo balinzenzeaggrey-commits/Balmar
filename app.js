@@ -140,10 +140,12 @@
    link.setAttribute('aria-label','Profile');
   });
   const form=document.getElementById('profileSignInForm');
+   const signInSide=document.querySelector('.profile-signin-side');
   const signed=document.getElementById('profileSignedIn');
   const note=document.getElementById('profileMessage');
   if(!form||!signed)return;
   form.hidden=Boolean(session);
+   if(signInSide)signInSide.hidden=Boolean(session);
   signed.hidden=!session;
   if(session){
    const user=session.user||{},meta=user.user_metadata||{};
@@ -151,7 +153,7 @@
    const identity=document.getElementById('profileIdentity');
    if(name)name.textContent=meta.full_name||meta.name||'Balmart customer';
    if(identity)identity.textContent=user.email||user.phone||'Signed-in account';
-   if(note)note.textContent='You are signed in. Your account will stay available as you move around Balmart.';
+   if(note)note.textContent='';
   }else if(note){note.textContent='';}
  }
  function getBalmartAuthClient(){
