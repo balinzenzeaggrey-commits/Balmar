@@ -1,7 +1,6 @@
 (() => {
 const URL='https://znliszileyaoydkpvxav.supabase.co';
-const KEY='sb_publishable_LvtHuAETehCc22Hcuzbxmw_Hcz6r1fy';
-const db=window.supabase.createClient(URL,KEY);
+const db=window.BalmartAdminDB;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleString():'—';
