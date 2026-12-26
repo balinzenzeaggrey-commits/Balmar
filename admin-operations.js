@@ -1,5 +1,5 @@
 (() => {
-const db=window.supabase.createClient('https://znliszileyaoydkpvxav.supabase.co','sb_publishable_LvtHuAETehCc22Hcuzbxmw_Hcz6r1fy');
+const db=window.BalmartAdminDB;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleString():'—';
 async function audit(action,table,id,details={}){const {data}=await db.auth.getUser();if(data.user)await db.from('admin_activity_log').insert({actor_id:data.user.id,action,target_table:table,target_id:id?String(id):null,details});}
