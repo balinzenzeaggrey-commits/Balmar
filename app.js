@@ -195,7 +195,7 @@
   });
  }
 
- // Password recovery: request a Supabase recovery email from the sign-in page.
+ // Password recovery: email links and verified-phone SMS codes.
  const forgotForm=document.getElementById('forgotPasswordForm');
  if(forgotForm&&!forgotForm.dataset.authBound){
   forgotForm.dataset.authBound='true';
@@ -205,7 +205,7 @@
    const note=document.getElementById('forgotPasswordMessage');
    const button=forgotForm.querySelector('button[type="submit"]');
    const original=button?.textContent||'Send reset link';
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){if(note)note.textContent='Enter a valid email address.';return;}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(note)note.textContent='Enter a valid email address.';return;}
    if(button){button.disabled=true;button.textContent='Sending…';}
    if(note)note.textContent='Requesting a secure reset link…';
    try{
@@ -217,6 +217,65 @@
     forgotForm.reset();
    }catch(err){
     if(note)note.textContent=err.message||'We could not send the reset email. Please try again.';
+   }finally{if(button){button.disabled=false;button.textContent=original;}}
+  });
+ }
+
+ const phoneRequestForm=document.getElementById('phoneRecoveryRequestForm');
+ const phoneCompleteForm=document.getElementById('phoneRecoveryCompleteForm');
+ if(phoneRequestForm&&!phoneRequestForm.dataset.authBound){
+  phoneRequestForm.dataset.authBound='true';
+  phoneRequestForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const note=document.getElementById('phoneRecoveryMessage');
+   const button=phoneRequestForm.querySelector('button[type="submit"]');
+   const original=button?.textContent||'Send SMS code';
+   try{
+    const identity=normalizeIdentity(phoneRequestForm.elements.namedItem('phone').value);
+    if(!identity.phone)throw new Error('Enter a Ugandan mobile number.');
+    if(button){button.disabled=true;button.textContent='Sending…';}
+    if(note)note.textContent='Requesting a secure SMS code…';
+    const client=await getBalmartAuthClient();
+    const {data,error}=await client.functions.invoke('balmart-password-recovery',{body:{action:'request',phone:identity.phone}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    phoneCompleteForm.elements.namedItem('phone').value=identity.phone;
+    phoneCompleteForm.hidden=false;
+    if(note)note.textContent=data?.message||'If a verified Balmart account uses that number, a reset code has been sent.';
+   }catch(err){
+    if(note)note.textContent=err.message||'We could not send the SMS code. Please try again.';
+   }finally{if(button){button.disabled=false;button.textContent=original;}}
+  });
+ }
+ if(phoneCompleteForm&&!phoneCompleteForm.dataset.authBound){
+  phoneCompleteForm.dataset.authBound='true';
+  phoneCompleteForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const values=phoneCompleteForm.elements;
+   const phone=String(values.namedItem('phone').value||'').trim();
+   const code=String(values.namedItem('code').value||'').trim();
+   const password=String(values.namedItem('password').value||'');
+   const confirm=String(values.namedItem('confirm_password').value||'');
+   const note=document.getElementById('phoneRecoveryMessage');
+   const button=phoneCompleteForm.querySelector('button[type="submit"]');
+   const original=button?.textContent||'Change password';
+   if(!/^\d{6}$/.test(code)){if(note)note.textContent='Enter the six-digit code sent to your phone.';return;}
+   if(password.length<8){if(note)note.textContent='Your password must be at least 8 characters.';return;}
+   if(password!==confirm){if(note)note.textContent='Your passwords do not match.';values.namedItem('confirm_password').focus();return;}
+   if(button){button.disabled=true;button.textContent='Verifying…';}
+   if(note)note.textContent='Verifying your code and updating your password…';
+   try{
+    const client=await getBalmartAuthClient();
+    const {data,error}=await client.functions.invoke('balmart-password-recovery',{body:{action:'verify',phone,code,password}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    if(note)note.textContent=data?.message||'Your password has been changed. You can now sign in.';
+    phoneCompleteForm.reset();
+    phoneCompleteForm.hidden=true;
+    phoneRequestForm.reset();
+    setTimeout(()=>{location.href='profile.html';},1800);
+   }catch(err){
+    if(note)note.textContent=err.message||'We could not verify that code. Request a new code and try again.';
    }finally{if(button){button.disabled=false;button.textContent=original;}}
   });
  }
