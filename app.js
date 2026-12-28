@@ -194,6 +194,62 @@
    }
   });
  }
+
+ // Password recovery: request a Supabase recovery email from the sign-in page.
+ const forgotForm=document.getElementById('forgotPasswordForm');
+ if(forgotForm&&!forgotForm.dataset.authBound){
+  forgotForm.dataset.authBound='true';
+  forgotForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const email=String(forgotForm.elements.namedItem('email').value||'').trim().toLowerCase();
+   const note=document.getElementById('forgotPasswordMessage');
+   const button=forgotForm.querySelector('button[type="submit"]');
+   const original=button?.textContent||'Send reset link';
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){if(note)note.textContent='Enter a valid email address.';return;}
+   if(button){button.disabled=true;button.textContent='Sending…';}
+   if(note)note.textContent='Requesting a secure reset link…';
+   try{
+    const client=await getBalmartAuthClient();
+    const redirectTo=new URL('reset-password.html',location.href).href;
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error)throw error;
+    if(note)note.textContent='If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.';
+    forgotForm.reset();
+   }catch(err){
+    if(note)note.textContent=err.message||'We could not send the reset email. Please try again.';
+   }finally{if(button){button.disabled=false;button.textContent=original;}}
+  });
+ }
+ // Password recovery completion: only a valid Supabase recovery session can update a password.
+ const newPasswordForm=document.getElementById('newPasswordForm');
+ if(newPasswordForm&&!newPasswordForm.dataset.authBound){
+  newPasswordForm.dataset.authBound='true';
+  newPasswordForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const v=newPasswordForm.elements, password=v.namedItem('password').value, confirm=v.namedItem('confirm_password').value;
+   const note=document.getElementById('newPasswordMessage'),button=newPasswordForm.querySelector('button[type="submit"]');
+   const original=button?.textContent||'Save new password';
+   if(password.length<8){if(note)note.textContent='Your password must be at least 8 characters.';return;}
+   if(password!==confirm){if(note)note.textContent='Your passwords do not match.';v.namedItem('confirm_password').focus();return;}
+   if(button){button.disabled=true;button.textContent='Updating…';}
+   if(note)note.textContent='Verifying your recovery session…';
+   try{
+    const client=await getBalmartAuthClient();
+    const {data:{session},error:sessionError}=await client.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!session)throw new Error('This reset link is invalid or has expired. Request a new password reset email.');
+    const {error}=await client.auth.updateUser({password});
+    if(error)throw error;
+    await client.auth.signOut();
+    if(note)note.textContent='Your password has been changed. You can now sign in with your new password.';
+    newPasswordForm.reset();
+    setTimeout(()=>{location.href='profile.html';},1800);
+   }catch(err){
+    if(note)note.textContent=err.message||'Password update failed. Request a new reset link and try again.';
+   }finally{if(button){button.disabled=false;button.textContent=original;}}
+  });
+ }
+
  const signOut=document.getElementById('profileSignOut');
  if(signOut&&!signOut.dataset.authBound){
   signOut.dataset.authBound='true';
