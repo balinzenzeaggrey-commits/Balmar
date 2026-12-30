@@ -4,6 +4,7 @@
   "assets": {
     "directory": ".",
     "html_handling": "none"
+    // Intentionally omit base_path so assets are served from the root.
   },
   "previews": {}
 }
